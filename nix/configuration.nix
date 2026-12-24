@@ -52,7 +52,9 @@
     bison
     doxygen
     dprint
-    flyctl # Fly.io デプロイ CLI
+    (flyctl.overrideAttrs {
+      checkFlags = [ "-skip=TestSetupGitHubActionsToken|TestVersionWithoutHostname" ];
+    }) # Fly.io デプロイ CLI
     pandoc
     plantuml
     shellcheck
@@ -69,7 +71,7 @@
 
     # Database
     mysql84
-    postgresql_14
+    postgresql_18
 
     # Python ecosystem
     uv
