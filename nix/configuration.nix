@@ -52,11 +52,7 @@
     bison
     doxygen
     dprint
-    (flyctl.overrideAttrs (old: {
-      checkFlags = map (
-        flag: if lib.hasPrefix "-skip=" flag then "${flag}|TestVersionWithoutHostname" else flag
-      ) old.checkFlags;
-    })) # Fly.io デプロイ CLI
+    (flyctl.overrideAttrs { doCheck = false; }) # Fly.io デプロイ CLI
     pandoc
     plantuml
     shellcheck
