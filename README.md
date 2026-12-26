@@ -116,7 +116,9 @@ agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・�
 唯一の例外は `claude-code-review.yml` が **CI 実行時だけ** upstream から
 `code-review` skill を pin SHA で取得する経路 (下記 Actions の表を参照)。
 これとは別に、Claude Code のプラグインは `.claude/settings.json` の `enabledPlugins` で
-有効にする。そのうち `pstack` は `kanade0404/skills` の marketplace から入り、SHA は固定していない。
+有効にする。そのうち `pstack` は `kanade0404/skills` の marketplace から入る。marketplace は
+`cursor/plugins` の pstack を SHA で固定して参照する。marketplace 自体の SHA は固定していないので、
+`kanade0404/skills` で参照先を変えると、このリポジトリを変えなくても pstack が変わる。
 
 なお `install.sh` の再実行は、過去に配布した `~/.claude/skills` /
 `~/.agents/skills` / `~/.config/opencode/skills` / `~/.codex/skills` の symlink と、
