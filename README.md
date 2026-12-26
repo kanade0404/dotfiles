@@ -96,7 +96,8 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 [ADR 0002](docs/adr/0002-retire-root-instructions.md) を参照。
 例外は `.claude/rules/pstack-models.md` だけ。pstack プラグインがロールごとのモデルを
 ここから読むので置いており、このリポジトリのセッションでは毎回 context に入る。
-`install.sh` では配布しないため、他のリポジトリには効かない。
+`install.sh` では配布しないため、このモデル設定は他のリポジトリには効かない。
+pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
 
 ## 管理方針
 
