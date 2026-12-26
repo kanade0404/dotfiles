@@ -450,8 +450,8 @@ environment.systemPackages = with pkgs; [
 
 ```nix
 # ${} で変数を展開
-let version = "14"; in
-"postgresql_${version}"  # → "postgresql_14"
+let version = "18"; in
+"postgresql_${version}"  # → "postgresql_18"
 ```
 
 ---

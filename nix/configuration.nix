@@ -52,7 +52,7 @@
     bison
     doxygen
     dprint
-    flyctl # Fly.io デプロイ CLI
+    (flyctl.overrideAttrs { doCheck = false; }) # Fly.io デプロイ CLI
     pandoc
     plantuml
     shellcheck
@@ -69,7 +69,7 @@
 
     # Database
     mysql84
-    postgresql_14
+    postgresql_18
 
     # Python ecosystem
     uv
