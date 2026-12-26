@@ -80,7 +80,7 @@ nix/
 .config/nvim/            # Neovim (LazyVim)
 .config/ghostty/config   # Ghostty terminal
 .codex/                  # Codex user settings, rules, hooks (+ commands: 現在は空、置けば配布)
-.claude/                 # Claude Code (settings, hooks, + commands: 現在は空、置けば配布)
+.claude/                 # Claude Code (settings, hooks, + commands: 現在は空、置けば配布。rules は配布しない)
 .github/workflows/       # PR レビュー / PR conflict 自動解決 workflows
 .local/bin/              # ヘルパースクリプト (tmux-project, gw, codex-otel)
 docs/adr/                # Architecture Decision Records (adr-tools, Nygard 形式)
@@ -94,6 +94,9 @@ install.sh               # Nix 管理外ファイルの symlink 作成
 project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`AGENTS.md` は
 意思表示のための、指示を持たない追跡ファイル)。理由は
 [ADR 0002](docs/adr/0002-retire-root-instructions.md) を参照。
+例外は `.claude/rules/pstack-models.md` だけ。pstack プラグインがロールごとのモデルを
+ここから読むので置いており、このリポジトリのセッションでは毎回 context に入る。
+`install.sh` では配布しないため、他のリポジトリには効かない。
 
 ## 管理方針
 
@@ -112,6 +115,8 @@ agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・�
 [ADR 0003](docs/adr/0003-retire-skill-distribution-pipeline.md) を参照。
 唯一の例外は `claude-code-review.yml` が **CI 実行時だけ** upstream から
 `code-review` skill を pin SHA で取得する経路 (下記 Actions の表を参照)。
+これとは別に、Claude Code のプラグインは `.claude/settings.json` の `enabledPlugins` で
+有効にする。そのうち `pstack` は `kanade0404/skills` の marketplace から入り、SHA は固定していない。
 
 なお `install.sh` の再実行は、過去に配布した `~/.claude/skills` /
 `~/.agents/skills` / `~/.config/opencode/skills` / `~/.codex/skills` の symlink と、
@@ -149,7 +154,7 @@ bun test
 
 | ファイル | 役割 |
 |---------|-----|
-| `.github/workflows/claude-code-review.yml` | PR の open / synchronize 等で起動し、`kanade0404/skills` の `code-review` skill を **pin SHA で checkout して `.claude/skills/code-review` にその場で生成** し、Critical / Important / Minor の三分類でレビューを投稿。サマリは 1 コメントに upsert (`.github/scripts/upsert-pr-comment.sh`)。このリポジトリに残る唯一の live な upstream skill 依存 |
+| `.github/workflows/claude-code-review.yml` | PR の open / synchronize 等で起動し、`kanade0404/skills` の `code-review` skill を **pin SHA で checkout して `.claude/skills/code-review` にその場で生成** し、Critical / Important / Minor の三分類でレビューを投稿。サマリは 1 コメントに upsert (`.github/scripts/upsert-pr-comment.sh`)。プラグイン (`enabledPlugins`) を除けば、このリポジトリに残る唯一の live な upstream skill 依存 |
 | `.github/workflows/scan-pr-conflicts.yml` | 毎日深夜 (JST 00:00 / UTC 15:00) に open PR を走査。`mergeable: CONFLICTING` の PR ごとに matrix job (= 1 session) を割り当て、その job 内で [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action) を直接実行して conflict を解決 |
 
 conflict 解決の安全手順 (merge → 解決 → lock 再生成 → marker 検査 → 検証 → push → 報告、
