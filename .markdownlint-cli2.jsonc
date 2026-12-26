@@ -20,6 +20,8 @@
     "**/node_modules/**",
     ".claude/plans/**",
     ".claude/plugins/**",
+    // pstack が読む設定ファイル。`#` 行は見出しではなくコメントなので対象外にする。
+    ".claude/rules/pstack-models.md",
     "**/CHANGELOG.md"
   ]
 }

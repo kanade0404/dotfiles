@@ -354,6 +354,7 @@
     "lua-lsp@claude-plugins-official": true,
     "playground@claude-plugins-official": true,
     "playwright@claude-plugins-official": true,
+    "pstack@kanade0404-skills": true,
     "pyright-lsp@claude-plugins-official": true,
     "ralph-loop@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
@@ -368,6 +369,12 @@
       "source": {
         "source": "github",
         "repo": "cloudflare/skills"
+      }
+    },
+    "kanade0404-skills": {
+      "source": {
+        "source": "github",
+        "repo": "kanade0404/skills"
       }
     },
     "openai-codex": {
