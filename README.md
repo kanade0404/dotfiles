@@ -142,11 +142,6 @@ skills は配布をやめたので生きたリンクごと消す (`mode=retired`
 
 経緯は [ADR 0003](docs/adr/0003-normalize-git-c-in-hook.md) を参照。
 
-```bash
-# テスト実行
-bun test
-```
-
 ## GitHub Actions: PR レビュー / PR conflict 自動解決
 
 `.github/workflows/` に Claude Code Action を用いた PR レビューと PR conflict 自動解決の仕組みを同梱しています。
