@@ -133,18 +133,14 @@ skills は配布をやめたので生きたリンクごと消す (`mode=retired`
 (現在の head にはどちらも存在しない)。だから commands 側は壊れたリンクだけを消す
 `mode=dangling` にしてある。
 
-## Claude Code Hooks
+## Bash コマンドの権限制御
 
-TypeScript 製の PreToolUse hook で Bash コマンドの権限を統合管理。
+`PostToolUse` の command history logging は、通常の shell history と重複し、コマンド引数に含まれる機微情報を永続化しやすいため設定しない。
 
-`PostToolUse` の command history logging は、通常の shell history と重複し、コマンド引数に含まれる機微情報を永続化しやすいため設定しない。履歴収集ではなく、実行前の権限制御を `PreToolUse` hook に寄せる。
+- Claude Code は `settings.json` の `permissions` と auto mode の classifier で判定する。`autoMode.classifyAllShell` により、auto mode では shell の allow ルールに一致するコマンドも classifier に回す。PreToolUse hook は登録しない
+- Codex は `.codex/rules/default.rules` の `prefix_rule()` で sandbox 外実行の `allow/prompt/forbidden` を判定し、加えて TypeScript 製の PreToolUse hook (`.claude/hooks/pre-tool-use-bash-analyzer.ts`) を使う
 
-- Claude Code は `settings.json` の `permissions.allow/deny/ask` ルールでコマンドを判定
-- Codex は `.codex/rules/default.rules` の `prefix_rule()` で sandbox 外実行の `allow/prompt/forbidden` を判定
-- シェルコマンドを構文解析（パイプ、`&&`、コマンド置換、ヒアドキュメント等）
-- dangerous-git-flags 検出（`--no-verify`, `--force` 等の位置非依存チェック）
-- `git -C <dir> <subcommand>` は `git <subcommand>` に正規化して通常の git ルールで判定する。`settings.json` には `git -C` 系ルールを置かない。Claude Code から起動されたとき (`--client=claude-code`) に限り、コマンド全体が単一の単純な `git [opt] -C <dir> [opt] <sub> [args]` の文法に一致し、`-C` の対象が hook 入力の cwd と同じ git common dir を持つリポジトリ (同一リポジトリか、`git worktree add` で作った正規の worktree) で、permission_mode が `default` / `acceptEdits` の場合だけ hook が allow を返す (複合コマンド・パイプ・リダイレクト・前置は本体の判定に委ねる)。Codex には allow を返さない。経緯は [ADR 0003](docs/adr/0003-normalize-git-c-in-hook.md)
-- deny 時に代替ツールを案内（`ls` → Glob ツール、`cat` → Read ツール等）
+経緯は [ADR 0003](docs/adr/0003-normalize-git-c-in-hook.md) を参照。
 
 ```bash
 # テスト実行

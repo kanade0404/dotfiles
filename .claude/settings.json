@@ -305,18 +305,10 @@
     ],
     "defaultMode": "auto"
   },
+  "autoMode": {
+    "classifyAllShell": true
+  },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bun ~/.claude/hooks/pre-tool-use-bash-analyzer.ts --client=claude-code"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "hooks": [
