@@ -8,11 +8,11 @@ Accepted (Claude Code では適用を停止中)
 
 2026-12-27 追記: Claude Code への hook の登録を一旦外し、`git -C` を含む Bash コマンドの判定を `settings.json` の `permissions` と auto mode の classifier に任せる。
 
-- hook が無いと、`git push origin main --force` のように deny の前方一致から外れるコマンドが `Bash(git push *)` の allow に当たり、classifier を通らずに実行される。これを避けるため `autoMode.classifyAllShell` を有効にする。
+- hook だけが止めていた `git clean -fdx` などは、hook が無いと `Bash(git clean *)` などの allow に当たり、classifier を通らない。これを避けるため `autoMode.classifyAllShell` を有効にする。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。
 - `git -C <dir> reset` や `git -C <dir> credential` のような `-C` 版は、一律の拒否ではなく classifier の判定になる。
-- `classifyAllShell` は `default` / `acceptEdits` / `dontAsk` / `bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のコマンドが確認無しで実行されうる。
-  - `git push origin main --force` や `+refspec` / `:refspec` での push
+- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のコマンドが確認無しで実行されうる。
+  - `+refspec` や `:refspec` での push（`--force`・`-f`・`--delete` は、後ろに付く形も `permissions.deny` で止める）
   - `git clean -fdx`、`git branch -D`、`git commit -m x --no-verify`
   - `--upload-pack` や `ext::` リモートで任意のコマンドを起動する `git fetch`
 - 機密ファイルの読み取りは `permissions.deny` の `Read(...)` で止める。`Read(*/.aws/credentials*)` のような相対の書式は作業ディレクトリの外に効かず、auto mode でも素通りしたので、`Read(//**/...)` に書き換えた。
