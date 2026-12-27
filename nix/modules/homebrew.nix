@@ -35,6 +35,7 @@
       "rbenv"
       "ruby-build"
       "squid" # not available on aarch64-darwin in nixpkgs
+      "whisper.cpp"
     ];
 
     # All GUI applications (casks)
