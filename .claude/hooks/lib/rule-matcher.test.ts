@@ -1031,6 +1031,8 @@ describe("統合テスト: settings.json ルールでの判定", () => {
       "git push origin main --force",
       "git push origin -d topic",
       "gh pr merge 1",
+      "gh run delete 1",
+      "gh variable set FOO --body x",
       "sudo ls",
     ])("%s に一致する", (command) => {
       expect(denyPatterns.some((rule) => rule.regex.test(command))).toBe(true);

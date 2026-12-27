@@ -8,7 +8,7 @@ Accepted (Claude Code では適用を停止中)
 
 2026-12-27 追記: Claude Code への hook の登録を一旦外し、`git -C` を含む Bash コマンドの判定を `settings.json` の `permissions` と auto mode の classifier に任せる。
 
-- `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などは classifier が判定する。
+- `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などと、Slack や Notion へ書き込む MCP のツールは classifier が判定する。
 - `--no-verify` は classifier の既定のルールに無いので、`autoMode.soft_deny` に足す。
 - `git add -A`・`git rebase`・`gh pr close`・`gh config` などは、deny を消すと名指しで止める既定のルールが無い。やり直せる操作なので受け入れる。
 - CI の conflict 解決ジョブでは classifier が動く保証が無いので、必要な deny を workflow の `--disallowedTools` に書く。
