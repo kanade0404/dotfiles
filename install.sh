@@ -425,10 +425,10 @@ echo "==> Pruning retired skill/command/hook symlinks"
 # `~/.codex/skills`) は全て廃止した。repo 側の生成ディレクトリも削除済みで
 # 旧リンクは全て陳腐化するため mode=retired (リンク先の存在を問わず削除)。
 #
-# ⚠️ sunset 条件: mode=retired が正しいのは「repo 側に `$DOTFILES/<subdir>/` が
-# 存在しない」という前提の上でだけ。`prune_dotfiles_symlinks` はこの前提を
-# **検証していない** (見るのは `readlink` の値だけ) ので、将来どれかの skills
-# ディレクトリを再 vendor して配布を再開するなら、**生成ブロックを足すのと同時に
+# ⚠️ sunset 条件: mode=retired が正しいのは「その配布先への配布をやめている」
+# という前提の上でだけ。`prune_dotfiles_symlinks` はこの前提を
+# **検証していない** (見るのは `readlink` の値だけ) ので、将来どれかの
+# 配布を再開するなら、**生成ブロックを足すのと同時に
 # その行を retired から外すこと**。外し忘れると、貼った直後の生きたリンクを
 # 同じ実行内で無言で消す。判断の記録は ADR 0003 の Negative consequences を参照。
 #
