@@ -267,6 +267,8 @@
       "Read(//**/*.key)",
       "Read(//**/.gnupg/**)",
       "Read(//**/.aws/credentials*)",
+      "Read(//**/.aws/config*)",
+      "Read(//**/Library/Keychains/**)",
       "Read(//**/.kube/config*)",
       "Read(//**/.netrc*)",
       "Read(//**/.npmrc)",

@@ -11,9 +11,10 @@ Accepted (Claude Code では適用を停止中)
 - hook だけが止めていた `git clean -fdx` などは、hook が無いと `Bash(git clean *)` などの allow に当たり、classifier を通らない。これを避けるため `autoMode.classifyAllShell` を有効にする。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。
 - `git -C <dir> reset` や `git -C <dir> credential` のような `-C` 版は、一律の拒否ではなく classifier の判定になる。
-- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のコマンドが確認無しで実行されうる。
+- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のようなコマンドが確認無しで実行されうる。deny に列挙して塞ぐと hook と同じことの繰り返しになるので、残る影響として受け入れる。
   - `+refspec` や `:refspec` での push（`--force`・`-f`・`--delete`・`-d` は、後ろに付く形も `permissions.deny` で止める）
-  - `git clean -fdx`、`git branch -D`、`git commit -m x --no-verify`
+  - `-fu` のように短いフラグをまとめた push、`--mirror` や `--prune` の push
+  - `git clean -fdx`、`git branch -D`、`git restore .`、`git switch -f`、`git commit -m x --no-verify`
   - `--upload-pack` や `ext::` リモートで任意のコマンドを起動する `git fetch`
 - 機密ファイルの読み取りは `permissions.deny` の `Read(...)` で止める。この deny は、`head` や `grep` のように本体が認識する Bash のコマンドにも効く。`Read(*/.aws/credentials*)` のような相対の書式は作業ディレクトリの外に効かず、auto mode でも素通りしたので、`Read(//**/...)` に書き換えた。
 - hook だけが止めていた `.npmrc` や `~/.config/gh/hosts.yml` などのトークンのファイルも、`permissions.deny` に足した。
