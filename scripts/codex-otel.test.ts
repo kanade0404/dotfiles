@@ -450,6 +450,7 @@ describe("codex-otel", () => {
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
+    expectInstalledAsRealFile(home, dotfiles, ".codex/settings.json");
   });
 
   test("preserves escaped Authorization from a backup without double escaping", () => {
@@ -514,6 +515,7 @@ describe("codex-otel", () => {
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
+    expectInstalledAsRealFile(home, dotfiles, ".codex/settings.json");
   });
 
   // 本 PR の移行対象そのもの: 既存マシンの dest は dotfiles repo への symlink になっている。
@@ -522,9 +524,10 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
+    [".codex/settings.json", ".codex", "settings.json"],
   ] as const)("install replaces an existing dotfiles symlink at %s with a real file", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
-    const home = join(root, `home-symlink-${basename}`);
+    const home = join(root, `home-symlink-${dir}-${basename}`);
     mkdirSync(join(home, dir), { recursive: true });
     const source = join(dotfiles, dir, basename);
     const sourceBefore = readFileSync(source, "utf8");
@@ -570,10 +573,11 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
+    [".codex/settings.json", ".codex", "settings.json"],
     [".codex/config.toml", ".codex", "config.toml"],
   ] as const)("install keeps the existing %s when the dotfiles source is missing", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture(undefined, [relative]);
-    const home = join(root, `home-missing-${basename}`);
+    const home = join(root, `home-missing-${dir}-${basename}`);
     mkdirSync(join(home, dir), { recursive: true });
     const existing = `# pre-existing ${relative}\n`;
     writeFileSync(join(home, dir, basename), existing);
@@ -615,9 +619,10 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
+    [".codex/settings.json", ".codex", "settings.json"],
   ] as const)("install backs up the previous %s before overwriting it", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
-    const home = join(root, `home-backup-${basename}`);
+    const home = join(root, `home-backup-${dir}-${basename}`);
     mkdirSync(join(home, dir), { recursive: true });
     const dest = join(home, dir, basename);
     const local = '{\n  "permissions": {\n    "deny": ["Bash(rm -rf /)"]\n  }\n}\n';

@@ -11,7 +11,7 @@ Accepted (Claude Code では適用を停止中)
 - `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などは classifier が判定する。
 - `--no-verify` は classifier の既定のルールに無いので、`autoMode.soft_deny` に足す。
 - `git add -A`・`git rebase`・`gh pr close`・`gh config` などは、deny を消すと名指しで止める既定のルールが無い。やり直せる操作なので受け入れる。
-- CI の conflict 解決ジョブには classifier が無いので、必要な deny を workflow の `--disallowedTools` に書く。
+- CI の conflict 解決ジョブでは classifier が動く保証が無いので、必要な deny を workflow の `--disallowedTools` に書く。
 - Claude Code に hook の登録を戻すときは、`~/.claude/settings.json` に git の allow も戻さないと、hook は `git -C` に allow を返さない。
 - `autoMode.classifyAllShell` は、後から足された allow も classifier に通すために残す。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。

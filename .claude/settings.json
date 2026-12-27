@@ -44,7 +44,7 @@
       "Bash(* .env *)",
       "Bash(* .env.*)",
       "Bash(printenv *)",
-      "Bash(env)",
+      "Bash(env *)",
       "Bash(export -p *)",
       "Bash(set)",
       "Bash(security *)",

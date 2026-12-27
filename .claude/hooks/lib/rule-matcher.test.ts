@@ -999,22 +999,43 @@ describe("統合テスト: settings.json ルールでの判定", () => {
   // 左右されないよう、settings.json だけを git 管理外の一時ディレクトリにコピーして読む
   // (env は空 = ~/ 配下を読まない、managed settings は無し)。
   const repoRoot = resolve(import.meta.dir, "..", "..", "..");
-  const settingsRules = (() => {
+  const loadRepoRules = (configDir: ".claude" | ".codex") => {
     const dir = mkdtempSync(join(tmpdir(), "rule-matcher-test-"));
     try {
-      mkdirSync(join(dir, ".codex"));
-      copyFileSync(resolve(repoRoot, ".codex", "settings.json"), join(dir, ".codex", "settings.json"));
+      mkdirSync(join(dir, configDir));
+      copyFileSync(resolve(repoRoot, configDir, "settings.json"), join(dir, configDir, "settings.json"));
       return loadRules(dir, {}, null);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-  })();
+  };
+  const settingsRules = loadRepoRules(".codex");
 
   /** 複合コマンドの全サブコマンドを判定し、最終結果を返す */
   function judgeCommand(command: string): "allow" | "deny" | "ask" {
     const subs = parseShellCommands(command);
     return evaluateCommand(subs, settingsRules).decision;
   }
+
+  describe(".claude/settings.json の deny", () => {
+    const denyPatterns = loadRepoRules(".claude").filter((rule) => rule.category === "deny");
+    test.each([
+      "env",
+      "env -0",
+      "env -u FOO",
+      "printenv",
+      "printenv GH_TOKEN",
+      "export -p",
+      "gh auth token",
+      "git push --force-with-lease origin main",
+      "git push origin main --force",
+      "git push origin -d topic",
+      "gh pr merge 1",
+      "sudo ls",
+    ])("%s に一致する", (command) => {
+      expect(denyPatterns.some((rule) => rule.regex.test(command))).toBe(true);
+    });
+  });
 
   describe("allow 系: 読み取り git コマンド", () => {
     test("git status", () => expect(judgeCommand("git status")).toBe("allow"));
