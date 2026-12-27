@@ -11,7 +11,12 @@ Accepted (Claude Code では適用を停止中)
 - hook が無いと、`git push origin main --force` のように deny の前方一致から外れるコマンドが `Bash(git push *)` の allow に当たり、classifier を通らずに実行される。これを避けるため `autoMode.classifyAllShell` を有効にする。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。
 - `git -C <dir> reset` や `git -C <dir> credential` のような `-C` 版は、一律の拒否ではなく classifier の判定になる。
-- `classifyAllShell` は `default` / `acceptEdits` では効かない。これらのモードでは、上のような allow に当たるコマンドが確認無しで実行される。
+- `classifyAllShell` は `default` / `acceptEdits` / `dontAsk` / `bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のコマンドが確認無しで実行されうる。
+  - `git push origin main --force` や `+refspec` / `:refspec` での push
+  - `git clean -fdx`、`git branch -D`、`git commit -m x --no-verify`
+  - `--upload-pack` や `ext::` リモートで任意のコマンドを起動する `git fetch`
+- 機密ファイルの読み取りは `permissions.deny` の `Read(...)` で止める。`Read(*/.aws/credentials*)` のような相対の書式は作業ディレクトリの外に効かず、auto mode でも素通りしたので、`Read(//**/...)` に書き換えた。
+- hook の機密パスのうち `.npmrc` や `~/.config/gh/hosts.yml` などは、`permissions.deny` に無いので止まらない。
 - Codex には classifier が無いので hook の登録を残す。以下の記述のうち Claude Code の hook allow に関する部分は、登録を戻したときにだけ当てはまる。
 
 ## Context

@@ -139,6 +139,10 @@ skills は配布をやめたので生きたリンクごと消す (`mode=retired`
 
 - Claude Code は `settings.json` の `permissions` と auto mode の classifier で判定する。`autoMode.classifyAllShell` により、auto mode では shell の allow ルールに一致するコマンドも classifier に回す。PreToolUse hook は登録しない
 - Codex は `.codex/rules/default.rules` の `prefix_rule()` で sandbox 外実行の `allow/prompt/forbidden` を判定し、加えて TypeScript 製の PreToolUse hook (`.claude/hooks/pre-tool-use-bash-analyzer.ts`) を使う
+  - シェルコマンドを構文解析し（パイプ、`&&`、コマンド置換、ヒアドキュメント等）、`permissions` のルールと照合する
+  - `--no-verify` や `--force` などの危険な git フラグを、位置に関係なく deny する
+  - `git -C <dir> <subcommand>` を `git <subcommand>` に正規化して判定する
+  - deny するときに代替ツールを案内する
 
 経緯は [ADR 0003](docs/adr/0003-normalize-git-c-in-hook.md) を参照。
 
