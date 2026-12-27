@@ -1115,8 +1115,8 @@ describe("統合テスト: settings.json ルールでの判定", () => {
       ["git -C /repo add -A", "Bash(git add -A *)"],
       ["git -C /repo commit --no-verify", "Bash(git commit --no-verify *)"],
       ["git -C /repo merge --no-verify feature", "Bash(git merge --no-verify *)"],
-      // 非 -C deny ルールの形に無いものは backstop (checkDangerousGitFlags) が拾う
       ["git -C /repo push origin -f", "Bash(git push * -f)"],
+      // 非 -C deny ルールの形に無いものは backstop (checkDangerousGitFlags) が拾う
       ["git -C /repo branch -D x", "dangerous-git-flags"],
       ["git -C /repo branch -D push", "dangerous-git-flags"],
       ["git -C /repo switch -C main origin/main", "dangerous-git-flags"],
