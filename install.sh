@@ -383,6 +383,7 @@ fi
 # Replace an old symlink so Orca/agent runtime writes stay in ~/.codex only.
 # Re-running install.sh resets local hook registrations (Orca re-injects on next pane).
 install_managed_file 644 "$DOTFILES/.codex/hooks.json" "$HOME/.codex/hooks.json" backup
+install_managed_file 644 "$DOTFILES/.codex/settings.json" "$HOME/.codex/settings.json" backup
 # herdr の Codex 連携スクリプト。hooks.json が $HOME/.codex/ 直下を指しており、
 # かつ .claude/hooks/* は ~/.codex/hooks/ にも配布される (同名だと Claude 版に
 # 上書きされる) ため、hooks/ ではなく .codex/ 直下へ個別に symlink する。

@@ -13,8 +13,8 @@ const worktreeRoot = resolve(import.meta.dir, "..", "..", "..");
 
 /**
  * リポジトリ同梱の settings.json だけからルールを読む。HOME を一時ディレクトリに差し替え、
- * その ~/.claude/settings.json にリポジトリの .claude/settings.json をコピーする (hook allow の
- * 根拠になるのはユーザ設定の allow だけ。install.sh が配る状態に相当)。個人の設定
+ * その ~/.claude/settings.json にリポジトリの .codex/settings.json をコピーする (hook 用のルールは
+ * .codex/settings.json にあり、hook allow の根拠になるのは ~/.claude のユーザ設定の allow だけのため)。個人の設定
  * (実 HOME)・マシンの managed settings・main checkout の settings.local.json に結果を左右されない
  * よう、cwd と CLAUDE_PROJECT_DIR も git 管理外の空の一時ディレクトリにする。
  */
@@ -25,7 +25,7 @@ function loadRepoRules() {
     const project = join(base, "project");
     mkdirSync(join(home, ".claude"), { recursive: true });
     mkdirSync(project);
-    copyFileSync(join(worktreeRoot, ".claude", "settings.json"), join(home, ".claude", "settings.json"));
+    copyFileSync(join(worktreeRoot, ".codex", "settings.json"), join(home, ".claude", "settings.json"));
     // managed settings はマシンの設定に依存させない (存在しないパスを渡す)
     const noManaged = { file: join(base, "managed-settings.json"), dropInDir: join(base, "managed-settings.d"), opaque: [] };
     return loadRules(project, { HOME: home, CLAUDE_PROJECT_DIR: project }, noManaged);

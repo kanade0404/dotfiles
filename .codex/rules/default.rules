@@ -1,6 +1,6 @@
 # Codex execpolicy rules.
 #
-# Claude Code の `.claude/settings.json` にある Bash permissions と同じ意図を
+# PreToolUse hook が読む `.codex/settings.json` の Bash permissions と同じ意図を
 # Codex の prefix_rule へ写したもの。Codex では allow/ask/deny ではなく
 # allow/prompt/forbidden を使う。
 

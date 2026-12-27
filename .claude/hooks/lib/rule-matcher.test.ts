@@ -993,8 +993,8 @@ describe("checkDangerousGitFlags", () => {
  * 統合テスト: 実際の settings.json ルールを使った判定検証
  */
 describe("統合テスト: settings.json ルールでの判定", () => {
-  // CI には個人の ~/.claude/settings.json が存在しないため、リポジトリ同梱の
-  // .claude/settings.json を明示的に読む (import.meta.dir = .claude/hooks/lib)。
+  // CI には個人の ~/.codex/settings.json が存在しないため、リポジトリ同梱の
+  // .codex/settings.json を明示的に読む (import.meta.dir = .claude/hooks/lib)。
   // 実 HOME・マシンの managed settings・main checkout / worktree の settings.local.json に結果を
   // 左右されないよう、settings.json だけを git 管理外の一時ディレクトリにコピーして読む
   // (env は空 = ~/ 配下を読まない、managed settings は無し)。
@@ -1002,8 +1002,8 @@ describe("統合テスト: settings.json ルールでの判定", () => {
   const settingsRules = (() => {
     const dir = mkdtempSync(join(tmpdir(), "rule-matcher-test-"));
     try {
-      mkdirSync(join(dir, ".claude"));
-      copyFileSync(resolve(repoRoot, ".claude", "settings.json"), join(dir, ".claude", "settings.json"));
+      mkdirSync(join(dir, ".codex"));
+      copyFileSync(resolve(repoRoot, ".codex", "settings.json"), join(dir, ".codex", "settings.json"));
       return loadRules(dir, {}, null);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -1044,8 +1044,8 @@ describe("統合テスト: settings.json ルールでの判定", () => {
   // サブコマンド位置に anchor されず、hook が動かない環境では本体が緩いマッチで
   // auto-approve してしまうため使わない。設計の正は rule-matcher.ts の analyzeGitC。
   describe("git -C: settings.json に -C ルールを置かない", () => {
-    test("allow / deny / ask のいずれにも `Bash(git -C ...)` 形のルールが無い", () => {
-      const raw = JSON.parse(readFileSync(resolve(repoRoot, ".claude", "settings.json"), "utf8")) as {
+    test.each([".claude", ".codex"])("%s の allow / deny / ask に `Bash(git -C ...)` 形のルールが無い", (configDir) => {
+      const raw = JSON.parse(readFileSync(resolve(repoRoot, configDir, "settings.json"), "utf8")) as {
         permissions: Partial<Record<RuleCategory, string[]>>;
       };
       const gitCRules = (["allow", "deny", "ask"] as const).flatMap((category) =>

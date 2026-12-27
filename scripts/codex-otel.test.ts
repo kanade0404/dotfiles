@@ -77,6 +77,7 @@ function writeConfig(name: string, content: string): string {
 const MANAGED_FIXTURE_FILES = {
   ".codex/config.toml": 'model = "template"\n',
   ".codex/hooks.json": '{\n  "hooks": {},\n  "fixture": "codex-hooks"\n}\n',
+  ".codex/settings.json": '{\n  "permissions": {},\n  "fixture": "codex-settings"\n}\n',
   ".claude/settings.json": '{\n  "hooks": {},\n  "fixture": "claude-settings"\n}\n',
 } as const;
 
@@ -87,6 +88,7 @@ type ManagedFixtureFile = keyof typeof MANAGED_FIXTURE_FILES;
 const MANAGED_FILE_MODES: Record<ManagedFixtureFile, number> = {
   ".codex/config.toml": 0o600,
   ".codex/hooks.json": 0o644,
+  ".codex/settings.json": 0o644,
   ".claude/settings.json": 0o644,
 };
 
@@ -1029,12 +1031,12 @@ describe("codex-otel", () => {
     },
   );
 
-  // MANAGED_FIXTURE_FILES は install.sh の手動ミラーなので、install.sh 側に 4 つ目の
+  // MANAGED_FIXTURE_FILES は install.sh の手動ミラーなので、install.sh 側に 5 つ目の
   // 無条件 install が増えたら全 runInstall 系テストが fixture 不足で一斉に落ちる。
   // 同期漏れをここで名指しして落とす。
   // 検出できるのは **行頭・リテラル数値 mode・`"$DOTFILES/...` 直書き** の呼び出しだけ。
   // `if` ブロック内 (インデント付き) や変数 mode で無条件 install が増えると silent miss に
-  // なる。現行 3 呼び出しはすべて column-0 なのでこの形式を維持すること
+  // なる。現行 4 呼び出しはすべて column-0 なのでこの形式を維持すること
   // (`toBeGreaterThan(0)` は「書式変更で一切マッチしない」vacuous pass だけは防ぐ)。
   test("MANAGED_FIXTURE_FILES mirrors every unconditional install_managed_file call", () => {
     const source = readFileSync(installScript, "utf8");

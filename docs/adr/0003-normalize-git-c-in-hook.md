@@ -8,17 +8,22 @@ Accepted (Claude Code では適用を停止中)
 
 2026-12-27 追記: Claude Code への hook の登録を一旦外し、`git -C` を含む Bash コマンドの判定を `settings.json` の `permissions` と auto mode の classifier に任せる。
 
-- hook だけが止めていた `git clean -fdx` などは、hook が無いと `Bash(git clean *)` などの allow に当たり、classifier を通らない。これを避けるため `autoMode.classifyAllShell` を有効にする。
+- `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などは classifier が判定する。
+- `--no-verify` は classifier の既定のルールに無いので、`autoMode.soft_deny` に足す。
+- `git add -A`・`git rebase`・`gh pr close`・`gh config` などは、deny を消すと名指しで止める既定のルールが無い。やり直せる操作なので受け入れる。
+- CI の conflict 解決ジョブには classifier が無いので、必要な deny を workflow の `--disallowedTools` に書く。
+- Claude Code に hook の登録を戻すときは、`~/.claude/settings.json` に git の allow も戻さないと、hook は `git -C` に allow を返さない。
+- `autoMode.classifyAllShell` は、後から足された allow も classifier に通すために残す。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。
 - `git -C <dir> reset` や `git -C <dir> credential` のような `-C` 版は、一律の拒否ではなく classifier の判定になる。
-- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のようなコマンドが確認無しで実行されうる。deny に列挙して塞ぐと hook と同じことの繰り返しになるので、残る影響として受け入れる。
+- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。allow を消したので、`default` と `acceptEdits` では次のようなコマンドに確認が出て、`dontAsk` では拒否される。`bypassPermissions` では確認無しで実行されうるが、残る影響として受け入れる。
   - `+refspec` や `:refspec` での push（`--force`・`-f`・`--delete`・`-d` は、後ろに付く形も `permissions.deny` で止める）
   - `-fu` のように短いフラグをまとめた push、`--mirror` や `--prune` の push
   - `git clean -fdx`、`git branch -D`、`git restore .`、`git switch -f`、`git commit -m x --no-verify`
   - `--upload-pack` や `ext::` リモートで任意のコマンドを起動する `git fetch`
 - 機密ファイルの読み取りは `permissions.deny` の `Read(...)` で止める。この deny は、`head` や `grep` のように本体が認識する Bash のコマンドにも効く。`Read(*/.aws/credentials*)` のような相対の書式は作業ディレクトリの外に効かず、auto mode でも素通りしたので、`Read(//**/...)` に書き換えた。
 - hook だけが止めていた `.npmrc` や `~/.config/gh/hosts.yml` などのトークンのファイルも、`permissions.deny` に足した。
-- Codex には classifier が無いので hook の登録を残す。以下の記述のうち Claude Code の hook allow に関する部分は、登録を戻したときにだけ当てはまる。
+- Codex には classifier が無いので hook の登録を残す。hook 用の Bash のルールは `.codex/settings.json` に移し、`install.sh` で `~/.codex/settings.json` に配る。以下の記述のうち Claude Code の hook allow に関する部分は、登録を戻したときにだけ当てはまる。
 
 ## Context
 

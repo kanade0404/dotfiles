@@ -198,6 +198,7 @@ jobs:
           claude_args: >-
             --model opus
             --allowedTools "Bash(git:*),Bash(gh:*),Bash(npm:*),Bash(pnpm:*),Bash(yarn:*),Bash(bun:*),Bash(node:*),Bash(npx:*),Bash(make:*),Edit,Read,Write,Glob,Grep"
+            --disallowedTools "Bash(gh pr close:*),Bash(git reset:*),Bash(git rebase:*),Bash(git add -A:*),Bash(git add --all:*)"
           prompt: |
             このリポジトリの PR #${{ matrix.pr.number }} で `${{ matrix.pr.base }}` ブランチとの
             merge conflict が発生しています。以下の手順で conflict を解決してください。

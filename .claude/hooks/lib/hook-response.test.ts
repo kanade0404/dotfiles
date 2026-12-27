@@ -71,14 +71,14 @@ describe("shouldEmitAllow", () => {
 
 // hook 本体をプロセスとして起動し、引数・cwd による出力の分岐を確認する。
 // HOME は一時ディレクトリにして個人の ~/.claude/settings.json の影響を排除し、
-// リポジトリ同梱の .claude/settings.json の permissions (+ extraAsk) をそこに置く。
+// リポジトリ同梱の .codex/settings.json の permissions (+ extraAsk) をそこに置く。
 // cwd (hook 入力 JSON の cwd) は一時リポジトリ main。GIT_* は環境から除く。
 // CLAUDE_PROJECT_DIR (Claude Code が hook に渡すプロジェクトルート) は既定で main。
 // 入力 JSON の permission_mode は既定で "default"。
 // allow を渡すとユーザ設定の permissions.allow をそれで置き換える。
 function setupHookEnv(opts: { extraAsk?: readonly string[]; allow?: readonly string[] } = {}) {
   const home = mkdtempSync(join(tmpdir(), "hook-response-test-"));
-  const settings = JSON.parse(readFileSync(resolve(repoRoot, ".claude", "settings.json"), "utf8")) as {
+  const settings = JSON.parse(readFileSync(resolve(repoRoot, ".codex", "settings.json"), "utf8")) as {
     permissions: { allow?: readonly string[]; ask?: string[] };
   };
   settings.permissions.ask = [...(settings.permissions.ask ?? []), ...(opts.extraAsk ?? [])];
