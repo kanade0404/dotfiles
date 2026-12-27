@@ -98,15 +98,20 @@
     gifsicle
     mas
     # Node.js など複数ランタイムのバージョン管理
-    (mise.overrideAttrs {
-      cargoBuildNoDefaultFeatures = true;
-      cargoBuildFeatures = [
-        "rustls-native-roots"
-        "self_update"
-        "vfox/vendored-lua"
-      ];
-      doCheck = false;
-    })
+    (
+      if lib.versionAtLeast mise.version "2026.12.2" then
+        mise
+      else
+        mise.overrideAttrs {
+          cargoBuildNoDefaultFeatures = true;
+          cargoBuildFeatures = [
+            "rustls-native-roots"
+            "self_update"
+            "vfox/vendored-lua"
+          ];
+          doCheck = false;
+        }
+    )
     scrcpy
     direnv
   ];
