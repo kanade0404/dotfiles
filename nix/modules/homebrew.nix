@@ -32,6 +32,7 @@
       "ariga/tap/atlas"
       "herdr" # Agent multiplexer for the terminal (not in nixpkgs)
       "php"
+      "poppler"
       "rbenv"
       "ruby-build"
       "squid" # not available on aarch64-darwin in nixpkgs
