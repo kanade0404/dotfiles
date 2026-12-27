@@ -1032,6 +1032,7 @@ describe("統合テスト: settings.json ルールでの判定", () => {
       "git push origin -d topic",
       "gh pr merge 1",
       "gh repo create foo --public",
+      "gh repo new foo --public",
       "gh run delete 1",
       "gh variable set FOO --body x",
       "sudo ls",

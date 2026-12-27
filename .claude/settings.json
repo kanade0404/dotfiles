@@ -73,6 +73,7 @@
       "Bash(git push * -d *)",
       "Bash(gh pr merge *)",
       "Bash(gh repo create *)",
+      "Bash(gh repo new *)",
       "Bash(gh repo delete *)",
       "Bash(gh run delete *)",
       "Bash(npm publish *)",
