@@ -26,7 +26,7 @@ prefix_rule(pattern = ["mkdir"], decision = "allow", justification = "Create dir
 prefix_rule(pattern = ["git", "status"], decision = "allow", justification = "Inspect repository state.")
 prefix_rule(pattern = ["git", "diff"], decision = "allow", justification = "Inspect repository changes.")
 prefix_rule(pattern = ["git", "log"], decision = "allow", justification = "Inspect commit history.")
-prefix_rule(pattern = ["git", "branch"], decision = "allow", justification = "Inspect branches.")
+prefix_rule(pattern = ["git", "branch", ["--list", "--show-current"]], decision = "allow", justification = "Inspect branches.")
 prefix_rule(pattern = ["git", "show"], decision = "allow", justification = "Inspect git objects.")
 prefix_rule(pattern = ["git", "stash", "list"], decision = "allow", justification = "Inspect stash entries.")
 prefix_rule(pattern = ["git", "rev-parse"], decision = "allow", justification = "Resolve git refs.")
@@ -34,7 +34,7 @@ prefix_rule(pattern = ["git", "diff-tree"], decision = "allow", justification = 
 prefix_rule(pattern = ["git", "remote"], decision = "allow", justification = "Inspect git remotes.")
 prefix_rule(pattern = ["git", "tag"], decision = "allow", justification = "Inspect tags.")
 prefix_rule(pattern = ["git", "ls-files"], decision = "allow", justification = "Inspect tracked files.")
-prefix_rule(pattern = ["git", "ls-remote"], decision = "allow", justification = "Inspect remote refs.")
+prefix_rule(pattern = ["git", "ls-remote"], decision = "prompt", justification = "--upload-pack runs arbitrary commands and cannot be denied position-independently with prefix rules.")
 
 prefix_rule(pattern = ["git", "add", "-A"], decision = "forbidden", justification = "Broad staging should be done explicitly by the user.")
 prefix_rule(pattern = ["git", "add", "--all"], decision = "forbidden", justification = "Broad staging should be done explicitly by the user.")
