@@ -27,7 +27,7 @@ Deprecated (hook を削除した)
 - Codex は `.codex/rules/default.rules` と sandbox、`approvals_reviewer` で判定する。hook が止めていた操作の多くは `default.rules` が禁止している。次は止まらなくなるが、受け入れる。
   - `head` や `grep` のように allow したコマンドでの、`~/.aws/credentials` や `.env` などの読み取り
   - リダイレクトや変数代入を含むため `prefix_rule` が中身を分解しないコマンド
-  - `exec rm` や `nohup rm` のような前置、`git --no-pager reset` や `git -c <設定> commit` のようなグローバルオプションで、先頭の語が `forbidden` の規則からずれるコマンド。規則に一致しないので、sandbox と承認の設定に従う
+  - `command rm` や `exec rm` のような前置、`git --no-pager reset` や `git -c <設定> commit` のようなグローバルオプションで、先頭の語が `forbidden` の規則からずれるコマンド。規則に一致しないので、sandbox と承認の設定に従う
 - `sort -o` や `git diff --output` のように、allow したコマンドのオプションでファイルに書き込む操作は、hook があったときから止めていない。
 - hook は `command rm` の `command` を剥がして判定していた。`default.rules` が `command` を無条件で allow したままだと `command rm` も allow になるので、`command -v` だけに絞る。
 - `git branch`・`git tag`・`git remote`・`git ls-remote` は `prompt` にする。`-D` での強制削除や、`--upload-pack` と `ext::` での任意のコマンドの起動を、`prefix_rule` では位置に関係なく禁止できないためである。
