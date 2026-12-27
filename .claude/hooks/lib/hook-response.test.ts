@@ -382,23 +382,26 @@ describe("pre-tool-use-bash-analyzer (プロセス): 広い allow", () => {
   });
 });
 
-describe("hook の登録: Claude Code だけが --client=claude-code を渡す", () => {
-  function preToolUseCommands(path: string): string[] {
+describe("hook の登録", () => {
+  function registeredCommands(path: string): string[] {
     const json = JSON.parse(readFileSync(path, "utf8")) as {
-      hooks: { PreToolUse: { hooks: { command: string }[] }[] };
+      hooks: Record<string, { hooks: { command: string }[] }[]>;
     };
-    return json.hooks.PreToolUse.flatMap((h) => h.hooks.map((x) => x.command))
+    return Object.values(json.hooks)
+      .flat()
+      .flatMap((h) => h.hooks.map((x) => x.command))
       .filter((c) => c.includes("pre-tool-use-bash-analyzer.ts"));
   }
 
-  test(".claude/settings.json は --client=claude-code 付きで起動する", () => {
-    expect(preToolUseCommands(resolve(repoRoot, ".claude", "settings.json"))).toEqual([
-      "bun ~/.claude/hooks/pre-tool-use-bash-analyzer.ts --client=claude-code",
-    ]);
+  test(".claude/settings.json は登録せず、shell の allow も classifier に回す", () => {
+    const path = resolve(repoRoot, ".claude", "settings.json");
+    expect(registeredCommands(path)).toEqual([]);
+    const settings = JSON.parse(readFileSync(path, "utf8")) as { autoMode: { classifyAllShell: boolean } };
+    expect(settings.autoMode.classifyAllShell).toBe(true);
   });
 
-  test(".codex/hooks.json は --client を渡さない", () => {
-    expect(preToolUseCommands(resolve(repoRoot, ".codex", "hooks.json"))).toEqual([
+  test(".codex/hooks.json は --client を渡さずに登録する", () => {
+    expect(registeredCommands(resolve(repoRoot, ".codex", "hooks.json"))).toEqual([
       "bun ~/.codex/hooks/pre-tool-use-bash-analyzer.ts",
     ]);
   });

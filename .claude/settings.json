@@ -168,7 +168,7 @@
       "Bash(od *)"
     ],
     "deny": [
-      "Read(.env*)",
+      "Read(//**/.env*)",
       "Edit(.env*)",
       "Read(*.tfvars)",
       "Read(*.tfvars.json)",
@@ -192,6 +192,13 @@
       "Bash(git push --force-with-lease *)",
       "Bash(git push --force-if-includes *)",
       "Bash(git push --delete *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git push * -f *)",
+      "Bash(git push * --delete*)",
+      "Bash(git push -d *)",
+      "Bash(git push * -d)",
+      "Bash(git push * -d *)",
       "Bash(git commit --no-verify *)",
       "Bash(git commit -n *)",
       "Bash(git merge --no-verify *)",
@@ -223,8 +230,6 @@
       "Bash(gh repo create *)",
       "Bash(npm publish *)",
       "Bash(pnpm publish *)",
-      "Read(id_rsa)",
-      "Read(id_ed25519)",
       "Bash(curl *)",
       "Bash(wget *)",
       "Bash(nc *)",
@@ -253,18 +258,25 @@
       "Bash(export -p)",
       "Bash(set)",
       "Bash(compgen *)",
-      "Read(*/.ssh/*)",
-      "Read(~/.ssh/*)",
-      "Read(*id_rsa*)",
-      "Read(*id_ed25519*)",
-      "Read(*id_ecdsa*)",
-      "Read(*id_dsa*)",
-      "Read(*.pem)",
-      "Read(*.key)",
-      "Read(*/.gnupg/*)",
-      "Read(*/.aws/credentials*)",
-      "Read(*/.kube/config*)",
-      "Read(*/.netrc*)",
+      "Read(//**/.ssh/**)",
+      "Read(//**/*id_rsa*)",
+      "Read(//**/*id_ed25519*)",
+      "Read(//**/*id_ecdsa*)",
+      "Read(//**/*id_dsa*)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(//**/.gnupg/**)",
+      "Read(//**/.aws/credentials*)",
+      "Read(//**/.aws/config*)",
+      "Read(//**/Library/Keychains/**)",
+      "Read(//**/.kube/config*)",
+      "Read(//**/.netrc*)",
+      "Read(//**/.npmrc)",
+      "Read(//**/.pypirc)",
+      "Read(//**/.docker/config.json)",
+      "Read(//**/.config/gh/hosts.yml)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.pfx)",
       "Bash(security *)",
       "Bash(gpg --export-secret*)",
       "Bash(* .env)",
@@ -305,18 +317,10 @@
     ],
     "defaultMode": "auto"
   },
+  "autoMode": {
+    "classifyAllShell": true
+  },
   "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bun ~/.claude/hooks/pre-tool-use-bash-analyzer.ts --client=claude-code"
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
         "hooks": [
