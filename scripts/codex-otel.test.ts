@@ -77,7 +77,6 @@ function writeConfig(name: string, content: string): string {
 const MANAGED_FIXTURE_FILES = {
   ".codex/config.toml": 'model = "template"\n',
   ".codex/hooks.json": '{\n  "hooks": {},\n  "fixture": "codex-hooks"\n}\n',
-  ".codex/settings.json": '{\n  "permissions": {},\n  "fixture": "codex-settings"\n}\n',
   ".claude/settings.json": '{\n  "hooks": {},\n  "fixture": "claude-settings"\n}\n',
 } as const;
 
@@ -88,7 +87,6 @@ type ManagedFixtureFile = keyof typeof MANAGED_FIXTURE_FILES;
 const MANAGED_FILE_MODES: Record<ManagedFixtureFile, number> = {
   ".codex/config.toml": 0o600,
   ".codex/hooks.json": 0o644,
-  ".codex/settings.json": 0o644,
   ".claude/settings.json": 0o644,
 };
 
@@ -243,8 +241,8 @@ function runPruneDotfilesSymlinks(
 }
 
 // 上の harness は `f || status=$?` で呼ぶため、bash の仕様上 **関数本体の全体で
-// errexit が抑止される**。install.sh 本体 (`==> Pruning retired skill/command symlinks`
-// ブロックの 6 箇所) は同じ関数を ambient errexit 下で **裸で** 呼ぶので、「内部のコマンドが失敗したときに
+// errexit が抑止される**。install.sh 本体 (`==> Pruning retired skill/command/hook symlinks`
+// ブロック) は同じ関数を ambient errexit 下で **裸で** 呼ぶので、「内部のコマンドが失敗したときに
 // install.sh ごと abort しないか」はこの harness では観測できない
 // (`rmdir` から `|| true` を外す変異が生き残ることで確認済み)。
 // そのケース専用に、裸呼び出し + 後続コマンド到達で観測する harness を分けて持つ。
@@ -450,7 +448,6 @@ describe("codex-otel", () => {
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
-    expectInstalledAsRealFile(home, dotfiles, ".codex/settings.json");
   });
 
   test("preserves escaped Authorization from a backup without double escaping", () => {
@@ -515,7 +512,6 @@ describe("codex-otel", () => {
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
-    expectInstalledAsRealFile(home, dotfiles, ".codex/settings.json");
   });
 
   // 本 PR の移行対象そのもの: 既存マシンの dest は dotfiles repo への symlink になっている。
@@ -524,7 +520,6 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
-    [".codex/settings.json", ".codex", "settings.json"],
   ] as const)("install replaces an existing dotfiles symlink at %s with a real file", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
     const home = join(root, `home-symlink-${dir}-${basename}`);
@@ -573,7 +568,6 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
-    [".codex/settings.json", ".codex", "settings.json"],
     [".codex/config.toml", ".codex", "config.toml"],
   ] as const)("install keeps the existing %s when the dotfiles source is missing", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture(undefined, [relative]);
@@ -619,7 +613,6 @@ describe("codex-otel", () => {
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
     [".codex/hooks.json", ".codex", "hooks.json"],
-    [".codex/settings.json", ".codex", "settings.json"],
   ] as const)("install backs up the previous %s before overwriting it", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
     const home = join(root, `home-backup-${dir}-${basename}`);
@@ -981,6 +974,28 @@ describe("codex-otel", () => {
     expect(readFileSync(backup, "utf8")).toBe("# previous codex config\n");
   });
 
+  test("install prunes retired hook symlinks and keeps live and foreign ones", () => {
+    const dotfiles = prepareDotfilesFixture();
+    const home = join(root, "home-hooks-prune");
+    const hooksSource = join(dotfiles, ".claude", "hooks");
+    mkdirSync(hooksSource, { recursive: true });
+    writeFileSync(join(hooksSource, "live.sh"), "#!/bin/sh\n");
+    const claudeHooks = join(home, ".claude", "hooks");
+    const codexHooks = join(home, ".codex", "hooks");
+    for (const dir of [claudeHooks, codexHooks]) {
+      mkdirSync(join(dir, "lib"), { recursive: true });
+      symlinkSync(join(hooksSource, "live.sh"), join(dir, "live.sh"));
+      symlinkSync(join(hooksSource, "removed.ts"), join(dir, "removed.ts"));
+      symlinkSync(join(hooksSource, "lib", "removed.ts"), join(dir, "lib", "removed.ts"));
+      writeFileSync(join(dir, "foreign.sh"), "#!/bin/sh\n");
+    }
+
+    expect(runInstall(dotfiles, home).status).toBe(0);
+
+    expect(entries(claudeHooks)).toEqual(["foreign.sh", "live.sh"]);
+    expect(entries(codexHooks)).toEqual(["foreign.sh"]);
+  });
+
   // 退避は source の staging に成功した後にだけ行う。source 不在で install が失敗する
   // ケースで既存の `.bak` を潰すと、巻き戻りからの復旧手段そのものが消える。
   test("install keeps an existing .bak when the dotfiles source is missing", () => {
@@ -1036,12 +1051,12 @@ describe("codex-otel", () => {
     },
   );
 
-  // MANAGED_FIXTURE_FILES は install.sh の手動ミラーなので、install.sh 側に 5 つ目の
+  // MANAGED_FIXTURE_FILES は install.sh の手動ミラーなので、install.sh 側に
   // 無条件 install が増えたら全 runInstall 系テストが fixture 不足で一斉に落ちる。
   // 同期漏れをここで名指しして落とす。
   // 検出できるのは **行頭・リテラル数値 mode・`"$DOTFILES/...` 直書き** の呼び出しだけ。
   // `if` ブロック内 (インデント付き) や変数 mode で無条件 install が増えると silent miss に
-  // なる。現行 4 呼び出しはすべて column-0 なのでこの形式を維持すること
+  // なる。現行の呼び出しはすべて column-0 なのでこの形式を維持すること
   // (`toBeGreaterThan(0)` は「書式変更で一切マッチしない」vacuous pass だけは防ぐ)。
   test("MANAGED_FIXTURE_FILES mirrors every unconditional install_managed_file call", () => {
     const source = readFileSync(installScript, "utf8");

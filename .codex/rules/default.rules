@@ -1,8 +1,6 @@
 # Codex execpolicy rules.
 #
-# PreToolUse hook が読む `.codex/settings.json` の Bash permissions と同じ意図を
-# Codex の prefix_rule へ写したもの。Codex では allow/ask/deny ではなく
-# allow/prompt/forbidden を使う。
+# Codex では allow/ask/deny ではなく allow/prompt/forbidden を使う。
 
 prefix_rule(pattern = ["pwd"], decision = "allow", justification = "Print current directory.")
 prefix_rule(pattern = ["true"], decision = "allow", justification = "No-op success command.")
@@ -21,7 +19,7 @@ prefix_rule(pattern = ["cut"], decision = "allow", justification = "Select inspe
 prefix_rule(pattern = ["uniq"], decision = "allow", justification = "Collapse repeated inspected lines.")
 prefix_rule(pattern = ["diff"], decision = "allow", justification = "Compare files.")
 prefix_rule(pattern = ["od"], decision = "allow", justification = "Inspect binary data.")
-prefix_rule(pattern = ["command"], decision = "allow", justification = "Inspect command availability.")
+prefix_rule(pattern = ["command", "-v"], decision = "allow", justification = "Inspect command availability.")
 prefix_rule(pattern = ["grep"], decision = "allow", justification = "Inspect text when rg is not suitable.")
 prefix_rule(pattern = ["mkdir"], decision = "allow", justification = "Create directories.")
 
