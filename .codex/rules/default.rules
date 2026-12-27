@@ -26,7 +26,7 @@ prefix_rule(pattern = ["mkdir"], decision = "allow", justification = "Create dir
 prefix_rule(pattern = ["git", "status"], decision = "allow", justification = "Inspect repository state.")
 prefix_rule(pattern = ["git", "diff"], decision = "allow", justification = "Inspect repository changes.")
 prefix_rule(pattern = ["git", "log"], decision = "allow", justification = "Inspect commit history.")
-prefix_rule(pattern = ["git", "branch", ["--list", "--show-current"]], decision = "allow", justification = "Inspect branches.")
+prefix_rule(pattern = ["git", "branch"], decision = "prompt", justification = "Branch flags such as -D cannot be denied position-independently with prefix rules.")
 prefix_rule(pattern = ["git", "show"], decision = "allow", justification = "Inspect git objects.")
 prefix_rule(pattern = ["git", "stash", "list"], decision = "allow", justification = "Inspect stash entries.")
 prefix_rule(pattern = ["git", "rev-parse"], decision = "allow", justification = "Resolve git refs.")

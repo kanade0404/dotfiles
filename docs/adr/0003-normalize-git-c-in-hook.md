@@ -28,7 +28,7 @@ Deprecated (hook を削除した)
   - `head` や `grep` のように allow したコマンドでの、`~/.aws/credentials` や `.env` などの読み取り
   - リダイレクトや変数代入を含むため `prefix_rule` が中身を分解しないコマンド
 - hook は `command rm` の `command` を剥がして判定していた。`default.rules` が `command` を無条件で allow したままだと `command rm` も allow になるので、`command -v` だけに絞る。
-- `git branch` の allow は、`-D` などが通らないよう `--list` と `--show-current` だけにする。`git ls-remote` は `--upload-pack` で任意のコマンドを起動できるので `prompt` にする。
+- `git branch` と `git ls-remote` は `prompt` にする。`-D` での強制削除や `--upload-pack` での任意のコマンドの起動を、`prefix_rule` では位置に関係なく禁止できないためである。
 
 ## Context
 
