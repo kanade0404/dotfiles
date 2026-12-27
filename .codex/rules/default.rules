@@ -83,7 +83,7 @@ prefix_rule(pattern = ["gh", "secret"], decision = "forbidden", justification = 
 prefix_rule(pattern = ["gh", "variable"], decision = "forbidden", justification = "Repository variable changes should be done by the user.")
 prefix_rule(pattern = ["gh", "config"], decision = "forbidden", justification = "GitHub CLI configuration should be done by the user.")
 prefix_rule(pattern = ["gh", "repo", "delete"], decision = "forbidden", justification = "Repository deletion is destructive.")
-prefix_rule(pattern = ["gh", "repo", "create"], decision = "forbidden", justification = "Repository creation should be explicitly requested.")
+prefix_rule(pattern = ["gh", "repo", ["create", "new"]], decision = "forbidden", justification = "Repository creation should be explicitly requested.")
 prefix_rule(pattern = ["gh", "run", "cancel"], decision = "forbidden", justification = "CI cancellation should be explicitly requested.")
 prefix_rule(pattern = ["gh", "run", "delete"], decision = "forbidden", justification = "CI run deletion is destructive.")
 prefix_rule(pattern = ["gh", "run", "rerun"], decision = "forbidden", justification = "CI reruns should be explicitly requested.")

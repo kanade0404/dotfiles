@@ -28,6 +28,7 @@ Deprecated (hook を削除した)
   - `head` や `grep` のように allow したコマンドでの、`~/.aws/credentials` や `.env` などの読み取り
   - リダイレクトや変数代入を含むため `prefix_rule` が中身を分解しないコマンド
   - `command rm` や `exec rm` のような前置、`git --no-pager reset` や `git -c <設定> commit` のようなグローバルオプションで、先頭の語が `forbidden` の規則からずれるコマンド。規則に一致しないので、sandbox と承認の設定に従う
+- hook が常に拒否していた `git restore .`・`git add .`・`git switch -f` などは、`prompt` の規則に一致して承認の審査に回る。拒否ではなくなるが、受け入れる。
 - `sort -o` や `git diff --output` のように、allow したコマンドのオプションでファイルに書き込む操作は、hook があったときから止めていない。
 - hook は `command rm` の `command` を剥がして判定していた。`default.rules` が `command` を無条件で allow したままだと `command rm` も allow になるので、`command -v` だけに絞る。
 - `git branch`・`git tag`・`git remote`・`git ls-remote`・`git clone`・`git submodule`・`git archive`・`gpg` は `prompt` にする。`-D` での強制削除、`--upload-pack` と `ext::` での任意のコマンドの起動、秘密鍵の書き出しを、`prefix_rule` では位置に関係なく禁止できないためである。
