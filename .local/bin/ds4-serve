@@ -1,0 +1,20 @@
+#!/bin/bash
+# ds4-serve: start the local DeepSeek V4.1 Flash server (DwarfStar) for OpenCode
+#
+# Usage:
+#   ds4-serve [ds4-server options]
+#
+# Environment:
+#   DS4_HOME  Directory containing ds4/ and model/ (default: ~/Models/ds41f)
+
+set -euo pipefail
+
+DS4_HOME="${DS4_HOME:-$HOME/Models/ds41f}"
+
+cd "$DS4_HOME/ds4"
+exec ./ds4-server \
+  -m "$DS4_HOME/model/DeepSeek-V4.1-Flash-UNCENSORED-Q2-bootstrap.gguf" \
+  --metal --ssd-streaming --ssd-streaming-cache-experts 32gb \
+  --ctx 100000 --host 127.0.0.1 --port 8000 \
+  --kv-disk-dir ./server-kv --kv-disk-space-mb 8192 \
+  "$@"
