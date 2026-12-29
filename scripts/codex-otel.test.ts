@@ -78,6 +78,7 @@ const MANAGED_FIXTURE_FILES = {
   ".codex/config.toml": 'model = "template"\n',
   ".codex/hooks.json": '{\n  "hooks": {},\n  "fixture": "codex-hooks"\n}\n',
   ".claude/settings.json": '{\n  "hooks": {},\n  "fixture": "claude-settings"\n}\n',
+  ".config/opencode/opencode.jsonc": '{\n  "fixture": "opencode"\n}\n',
 } as const;
 
 type ManagedFixtureFile = keyof typeof MANAGED_FIXTURE_FILES;
@@ -88,6 +89,7 @@ const MANAGED_FILE_MODES: Record<ManagedFixtureFile, number> = {
   ".codex/config.toml": 0o600,
   ".codex/hooks.json": 0o644,
   ".claude/settings.json": 0o644,
+  ".config/opencode/opencode.jsonc": 0o600,
 };
 
 function prepareDotfilesFixture(
@@ -97,6 +99,7 @@ function prepareDotfilesFixture(
   const fixture = join(root, "dotfiles");
   mkdirSync(join(fixture, ".codex"), { recursive: true });
   mkdirSync(join(fixture, ".claude"), { recursive: true });
+  mkdirSync(join(fixture, ".config", "opencode"), { recursive: true });
   mkdirSync(join(fixture, ".local", "bin"), { recursive: true });
   const contents: Record<ManagedFixtureFile, string> = {
     ...MANAGED_FIXTURE_FILES,
@@ -447,6 +450,7 @@ describe("codex-otel", () => {
     expect(lstatSync(join(home, ".codex", "config.toml")).isSymbolicLink()).toBe(false);
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
+    expectInstalledAsRealFile(home, dotfiles, ".config/opencode/opencode.jsonc");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
   });
 
@@ -511,6 +515,7 @@ describe("codex-otel", () => {
     expect(lstatSync(join(home, ".codex", "config.toml")).isSymbolicLink()).toBe(false);
     expectInstalledMode(home, ".codex/config.toml");
     expectInstalledAsRealFile(home, dotfiles, ".claude/settings.json");
+    expectInstalledAsRealFile(home, dotfiles, ".config/opencode/opencode.jsonc");
     expectInstalledAsRealFile(home, dotfiles, ".codex/hooks.json");
   });
 
@@ -519,6 +524,7 @@ describe("codex-otel", () => {
   // (b) が壊れると Orca の書き込みが git 管理下へ漏れる = 移行の目的が失われる。
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
   ] as const)("install replaces an existing dotfiles symlink at %s with a real file", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
@@ -567,6 +573,7 @@ describe("codex-otel", () => {
 
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
     [".codex/config.toml", ".codex", "config.toml"],
   ] as const)("install keeps the existing %s when the dotfiles source is missing", (relative, dir, basename) => {
@@ -612,6 +619,7 @@ describe("codex-otel", () => {
   // (`/permissions` で追加した deny 等) が失われる。取り戻せるよう 1 世代だけ退避する。
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
   ] as const)("install backs up the previous %s before overwriting it", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();

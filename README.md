@@ -79,10 +79,11 @@ nix/
 
 .config/nvim/            # Neovim (LazyVim)
 .config/ghostty/config   # Ghostty terminal
+.config/opencode/        # OpenCode (opencode.jsonc)
 .codex/                  # Codex user settings, rules, hooks (+ commands: 現在は空、置けば配布)
 .claude/                 # Claude Code (settings, hooks, + commands: 現在は空、置けば配布。rules は配布しない)
 .github/workflows/       # PR レビュー / PR conflict 自動解決 workflows
-.local/bin/              # ヘルパースクリプト (tmux-project, gw, codex-otel)
+.local/bin/              # ヘルパースクリプト (tmux-project, gw, codex-otel, macOS のみ ds4-serve)
 docs/adr/                # Architecture Decision Records (adr-tools, Nygard 形式)
 .adr-dir                 # adr-tools の ADR 置き場指定 (docs/adr)
 bootstrap.sh             # 初回セットアップ (Homebrew インストール + nix-darwin bootstrap + install.sh)
@@ -98,6 +99,8 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 ここから読むので置いており、このリポジトリのセッションでは毎回 context に入る。
 `install.sh` では配布しないため、このモデル設定は他のリポジトリには効かない。
 pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
+OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` にあり、`install.sh` で
+配布するので、すべてのリポジトリに効く。
 
 ## 管理方針
 
@@ -110,6 +113,7 @@ pstack 自体は他のリポジトリでも有効で、そこではスキルの�
 | Ghostty | `.config/ghostty/` | `install.sh` |
 | Codex settings/rules/hooks | `.codex/` | `install.sh` |
 | Claude Code settings/hooks | `.claude/` | `install.sh` |
+| OpenCode settings | `.config/opencode/` | `install.sh` |
 
 agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・コミットせず、
 ローカルへの配布もしない。生成パイプライン (rulesync) ごと廃止した経緯と再考トリガは

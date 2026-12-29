@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "opencode-pstack@0.1.1",
+      "options": {
+        "budget": "large",
+        "roles": {
+          "feature, refactoring": "opencode/deepseek-v4.1-flash-free#high",
+          "bug-fix": "opencode/deepseek-v4.1-flash-free#high",
+          "perf-issue": "opencode/deepseek-v4.1-flash-free#high",
+          "hillclimb": "opencode/deepseek-v4.1-flash-free#high",
+          "judgment and prose": "opencode/muse-ember-1.1-free#xhigh",
+          "hardest tasks": "opencode/muse-ember-1.1-free#xhigh",
+          "how explorer": "opencode/deepseek-v4.1-flash-free#high",
+          "how explainer": "opencode/muse-ember-1.1-free#xhigh",
+          "why investigators": "opencode/deepseek-v4.1-flash-free#high",
+          "why synthesizer": "opencode/muse-ember-1.1-free#xhigh",
+          "reflect tooling": "opencode/deepseek-v4.1-flash-free#high",
+          "reflect judgment, divergent, synthesizer": "opencode/muse-ember-1.1-free#xhigh",
+          "arena runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
+          "arena cross-judge pool": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
+          "swarm workers": "opencode/deepseek-v4.1-flash-free#high",
+          "architect runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
+          "interrogate reviewers": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"]
+        }
+      }
+    }
+  ],
+  "providers": {
+    "ds4": {
+      "name": "DwarfStar Local",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8000/v1",
+        "apiKey": "local-placeholder"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "compatibility": { "reasoningField": "reasoning_content" },
+          "settings": { "reasoningEffort": "max" },
+          "body": { "temperature": 1.0 },
+          "limit": { "context": 100000, "output": 16384 }
+        }
+      }
+    }
+  },
+  "experimental": {
+    "subagent_depth": 3,
+    "todo": true
+  }
+}

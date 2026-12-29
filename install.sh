@@ -337,6 +337,9 @@ mkdir -p "$HOME/.local/bin"
 ln -sf "$DOTFILES/.local/bin/tmux-project" "$HOME/.local/bin/tmux-project"
 ln -sf "$DOTFILES/.local/bin/gw" "$HOME/.local/bin/gw"
 ln -sf "$DOTFILES/.local/bin/codex-otel" "$HOME/.local/bin/codex-otel"
+if [ "$OS" = "Darwin" ]; then
+  ln -sf "$DOTFILES/.local/bin/ds4-serve" "$HOME/.local/bin/ds4-serve"
+fi
 
 echo "==> Installing Codex user settings"
 mkdir -p "$HOME/.codex"
@@ -418,6 +421,10 @@ if [ -d "$DOTFILES/.claude/commands" ] && [ "$(ls -A "$DOTFILES/.claude/commands
     [ -f "$f" ] && ln -sf "$f" "$HOME/.claude/commands/$(basename "$f")"
   done
 fi
+
+echo "==> Installing OpenCode user settings"
+mkdir -p "$HOME/.config/opencode"
+install_managed_file 600 "$DOTFILES/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.jsonc" backup
 
 echo "==> Pruning retired skill/command/hook symlinks"
 # skills: グローバル配布 (`~/.claude/skills` / `~/.agents/skills` /
