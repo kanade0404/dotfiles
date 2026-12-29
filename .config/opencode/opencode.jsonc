@@ -6,23 +6,23 @@
       "options": {
         "budget": "large",
         "roles": {
-          "feature, refactoring": "opencode/deepseek-v4.1-flash-free#high",
-          "bug-fix": "opencode/deepseek-v4.1-flash-free#high",
-          "perf-issue": "opencode/deepseek-v4.1-flash-free#high",
-          "hillclimb": "opencode/deepseek-v4.1-flash-free#high",
-          "judgment and prose": "opencode/muse-ember-1.1-free#xhigh",
-          "hardest tasks": "opencode/muse-ember-1.1-free#xhigh",
-          "how explorer": "opencode/deepseek-v4.1-flash-free#high",
-          "how explainer": "opencode/muse-ember-1.1-free#xhigh",
-          "why investigators": "opencode/deepseek-v4.1-flash-free#high",
-          "why synthesizer": "opencode/muse-ember-1.1-free#xhigh",
-          "reflect tooling": "opencode/deepseek-v4.1-flash-free#high",
-          "reflect judgment, divergent, synthesizer": "opencode/muse-ember-1.1-free#xhigh",
-          "arena runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "arena cross-judge pool": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "swarm workers": "opencode/deepseek-v4.1-flash-free#high",
-          "architect runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "interrogate reviewers": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"]
+          "feature, refactoring": "ds4/deepseek-v4.1-flash#high",
+          "bug-fix": "ds4/deepseek-v4.1-flash#high",
+          "perf-issue": "ds4/deepseek-v4.1-flash#high",
+          "hillclimb": "ds4/deepseek-v4.1-flash#high",
+          "judgment and prose": "ollama/qwen4:35b-a3b",
+          "hardest tasks": "ollama/qwen4:35b-a3b",
+          "how explorer": "ds4/deepseek-v4.1-flash#high",
+          "how explainer": "ollama/qwen4:35b-a3b",
+          "why investigators": "ds4/deepseek-v4.1-flash#high",
+          "why synthesizer": "ollama/qwen4:35b-a3b",
+          "reflect tooling": "ds4/deepseek-v4.1-flash#high",
+          "reflect judgment, divergent, synthesizer": "ollama/qwen4:35b-a3b",
+          "arena runners": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
+          "arena cross-judge pool": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
+          "swarm workers": "ds4/deepseek-v4.1-flash#high",
+          "architect runners": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
+          "interrogate reviewers": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"]
         }
       }
     }
