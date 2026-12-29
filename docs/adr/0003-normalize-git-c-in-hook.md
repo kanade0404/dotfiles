@@ -10,7 +10,10 @@ Deprecated (hook を削除した)
 
 - `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などと、Slack や Notion へ書き込む MCP のツールは classifier が判定する。
 - `permissions.deny` は名指しした呼び出しだけを止める。`bash -c`・`find -exec`・`/proc/*/environ` のような別の経路は列挙せず、classifier に任せる。
+- `Bash(gh auth token *)` のように、ワイルドカードが末尾の `*` だけで、その前に空白がある規則は、引数なしの `gh auth token` にも一致する (<https://code.claude.com/docs/en/permissions>)。引数なしの形は別に書かない。
+- `Read` の deny は同じパスへの Edit と Write も止めるので、`.env` や `*.tfvars` の `Edit` の deny は重ねて書かない。`ssh-keygen` は鍵の生成にも使うので classifier に任せる。
 - `skipAutoPermissionPrompt` は v2.1.353 以降では何もしないので消す。
+- `mcpServers` は消す。ドキュメントが示す MCP サーバーの登録先は `~/.claude.json` と `.mcp.json` で、`settings.json` に書いたサーバーは実際のセッションでも読み込まれていなかった。
 - `--no-verify` は classifier の既定のルールに無いので、`autoMode.soft_deny` に足す。
 - `git add -A`・`git rebase`・`gh pr close`・`gh config` などは、deny を消すと名指しで止める既定のルールが無い。やり直せる操作なので受け入れる。
 - CI の conflict 解決ジョブでは classifier が動く保証が無いので、必要な deny を workflow の `--disallowedTools` に書く。

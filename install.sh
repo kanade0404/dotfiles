@@ -446,6 +446,8 @@ prune_dotfiles_symlinks "$HOME/.config/opencode/skills" ".opencode/skills" retir
 # 無条件削除ではなく mode=dangling (リンク先が無いものだけ削除) にする。
 prune_dotfiles_symlinks "$HOME/.claude/commands" ".claude/commands" dangling
 prune_dotfiles_symlinks "$HOME/.codex/commands" ".codex/commands" dangling
+prune_dotfiles_symlinks "$HOME/.codex/hooks/lib" ".codex/hooks/lib" retired
+prune_dotfiles_symlinks "$HOME/.codex/hooks" ".codex/hooks" retired
 prune_dotfiles_symlinks "$HOME/.codex/hooks/lib" ".claude/hooks/lib" retired
 prune_dotfiles_symlinks "$HOME/.codex/hooks" ".claude/hooks" retired
 prune_dotfiles_symlinks "$HOME/.claude/hooks/lib" ".claude/hooks/lib" retired

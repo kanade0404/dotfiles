@@ -989,6 +989,9 @@ describe("codex-otel", () => {
       symlinkSync(join(hooksSource, "lib", "removed.ts"), join(dir, "lib", "removed.ts"));
       writeFileSync(join(dir, "foreign.sh"), "#!/bin/sh\n");
     }
+    const legacySource = join(dotfiles, ".codex", "hooks");
+    symlinkSync(join(legacySource, "legacy.ts"), join(codexHooks, "legacy.ts"));
+    symlinkSync(join(legacySource, "lib", "legacy.ts"), join(codexHooks, "lib", "legacy.ts"));
 
     expect(runInstall(dotfiles, home).status).toBe(0);
 
