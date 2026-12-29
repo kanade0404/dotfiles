@@ -6,23 +6,28 @@
       "options": {
         "budget": "large",
         "roles": {
-          "feature, refactoring": "ds4/deepseek-v4.1-flash#high",
-          "bug-fix": "ds4/deepseek-v4.1-flash#high",
-          "perf-issue": "ds4/deepseek-v4.1-flash#high",
-          "hillclimb": "ds4/deepseek-v4.1-flash#high",
-          "judgment and prose": "ollama/qwen4:35b-a3b",
-          "hardest tasks": "ollama/qwen4:35b-a3b",
-          "how explorer": "ds4/deepseek-v4.1-flash#high",
-          "how explainer": "ollama/qwen4:35b-a3b",
-          "why investigators": "ds4/deepseek-v4.1-flash#high",
-          "why synthesizer": "ollama/qwen4:35b-a3b",
-          "reflect tooling": "ds4/deepseek-v4.1-flash#high",
-          "reflect judgment, divergent, synthesizer": "ollama/qwen4:35b-a3b",
-          "arena runners": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
-          "arena cross-judge pool": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
-          "swarm workers": "ds4/deepseek-v4.1-flash#high",
-          "architect runners": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"],
-          "interrogate reviewers": ["ollama/qwen4:35b-a3b", "ds4/deepseek-v4.1-flash#high"]
+          // 手を動かす役
+          "feature, refactoring": "ollama/qwen4:35b-a3b",
+          "bug-fix": "ollama/qwen4:35b-a3b",
+          "perf-issue": "ollama/qwen4:35b-a3b",
+          "hillclimb": "ollama/qwen4:35b-a3b",
+          "how explorer": "ollama/qwen4:35b-a3b",
+          "why investigators": "ollama/qwen4:35b-a3b",
+          "reflect tooling": "ollama/qwen4:35b-a3b",
+
+          // 判断する役
+          "judgment and prose": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "hardest tasks": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "how explainer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "why synthesizer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "reflect judgment, divergent, synthesizer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+
+          // 並列で動く役と複数で比べる役
+          "swarm workers": "opencode/deepseek-v4.1-flash-free#high",
+          "arena runners": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "opencode/deepseek-v4.1-flash-free#high"],
+          "arena cross-judge pool": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "opencode/deepseek-v4.1-flash-free#high"],
+          "architect runners": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "opencode/deepseek-v4.1-flash-free#high"],
+          "interrogate reviewers": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "opencode/deepseek-v4.1-flash-free#high"]
         }
       }
     }

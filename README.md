@@ -101,6 +101,7 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
 OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` にあり、`install.sh` で
 配布するので、すべてのリポジトリに効く。
+`ollama/` のモデルを使うロールは、Ollama を起動し、モデルを pull しておかないと動かない。
 
 ## 管理方針
 
