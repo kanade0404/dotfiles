@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-DS4_HOME="$(cd "${DS4_HOME:-$HOME/Models/ds41f}" && pwd)"
+DS4_HOME="$(CDPATH='' cd -- "${DS4_HOME:-$HOME/Models/ds41f}" && pwd)"
 
 cd "$DS4_HOME/ds4"
 exec ./ds4-server \
