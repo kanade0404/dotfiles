@@ -83,7 +83,7 @@ nix/
 .codex/                  # Codex user settings, rules, hooks (+ commands: 現在は空、置けば配布)
 .claude/                 # Claude Code (settings, hooks, + commands: 現在は空、置けば配布。rules は配布しない)
 .github/workflows/       # PR レビュー / PR conflict 自動解決 workflows
-.local/bin/              # ヘルパースクリプト (tmux-project, gw, codex-otel, ds4-serve)
+.local/bin/              # ヘルパースクリプト (tmux-project, gw, codex-otel, macOS のみ ds4-serve)
 docs/adr/                # Architecture Decision Records (adr-tools, Nygard 形式)
 .adr-dir                 # adr-tools の ADR 置き場指定 (docs/adr)
 bootstrap.sh             # 初回セットアップ (Homebrew インストール + nix-darwin bootstrap + install.sh)

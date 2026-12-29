@@ -524,6 +524,7 @@ describe("codex-otel", () => {
   // (b) が壊れると Orca の書き込みが git 管理下へ漏れる = 移行の目的が失われる。
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
   ] as const)("install replaces an existing dotfiles symlink at %s with a real file", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
@@ -572,6 +573,7 @@ describe("codex-otel", () => {
 
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
     [".codex/config.toml", ".codex", "config.toml"],
   ] as const)("install keeps the existing %s when the dotfiles source is missing", (relative, dir, basename) => {
@@ -617,6 +619,7 @@ describe("codex-otel", () => {
   // (`/permissions` で追加した deny 等) が失われる。取り戻せるよう 1 世代だけ退避する。
   test.each([
     [".claude/settings.json", ".claude", "settings.json"],
+    [".config/opencode/opencode.jsonc", ".config/opencode", "opencode.jsonc"],
     [".codex/hooks.json", ".codex", "hooks.json"],
   ] as const)("install backs up the previous %s before overwriting it", (relative, dir, basename) => {
     const dotfiles = prepareDotfilesFixture();
