@@ -337,7 +337,9 @@ mkdir -p "$HOME/.local/bin"
 ln -sf "$DOTFILES/.local/bin/tmux-project" "$HOME/.local/bin/tmux-project"
 ln -sf "$DOTFILES/.local/bin/gw" "$HOME/.local/bin/gw"
 ln -sf "$DOTFILES/.local/bin/codex-otel" "$HOME/.local/bin/codex-otel"
-ln -sf "$DOTFILES/.local/bin/ds4-serve" "$HOME/.local/bin/ds4-serve"
+if [ "$OS" = "Darwin" ]; then
+  ln -sf "$DOTFILES/.local/bin/ds4-serve" "$HOME/.local/bin/ds4-serve"
+fi
 
 echo "==> Installing Codex user settings"
 mkdir -p "$HOME/.codex"

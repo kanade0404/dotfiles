@@ -99,6 +99,8 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 ここから読むので置いており、このリポジトリのセッションでは毎回 context に入る。
 `install.sh` では配布しないため、このモデル設定は他のリポジトリには効かない。
 pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
+OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` にあり、`install.sh` で
+配布するので、すべてのリポジトリに効く。
 
 ## 管理方針
 

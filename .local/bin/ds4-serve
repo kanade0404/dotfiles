@@ -3,13 +3,14 @@
 #
 # Usage:
 #   ds4-serve [ds4-server options]
+#   (--port and --ctx must match the ds4 provider in opencode.jsonc)
 #
 # Environment:
 #   DS4_HOME  Directory containing ds4/ and model/ (default: ~/Models/ds41f)
 
 set -euo pipefail
 
-DS4_HOME="${DS4_HOME:-$HOME/Models/ds41f}"
+DS4_HOME="$(cd "${DS4_HOME:-$HOME/Models/ds41f}" && pwd)"
 
 cd "$DS4_HOME/ds4"
 exec ./ds4-server \
