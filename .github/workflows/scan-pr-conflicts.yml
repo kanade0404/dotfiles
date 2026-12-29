@@ -198,6 +198,7 @@ jobs:
           claude_args: >-
             --model opus
             --allowedTools "Bash(git:*),Bash(gh:*),Bash(npm:*),Bash(pnpm:*),Bash(yarn:*),Bash(bun:*),Bash(node:*),Bash(npx:*),Bash(make:*),Edit,Read,Write,Glob,Grep"
+            --disallowedTools "Bash(git -*),Bash(gh auth:*),Bash(gh pr close:*),Bash(gh pr merge:*),Bash(gh secret:*),Bash(gh repo delete:*),Bash(git push --force*),Bash(git push * --force*),Bash(git push -f*),Bash(git push * -f*),Bash(git push --delete*),Bash(git push * --delete*),Bash(git push -d*),Bash(git push * -d*),Bash(git push --mirror*),Bash(git push * --mirror*),Bash(git push --prune*),Bash(git push * --prune*),Bash(git push * +*),Bash(git push * :**),Bash(git reset:*),Bash(git rebase:*),Bash(git add -A:*),Bash(git add --all:*),Bash(git add -u:*),Bash(git add --update:*),Bash(git add .),Bash(git add ./),Bash(git add -- .),Bash(git add :/*),Bash(git commit --no-verify:*),Bash(git commit * --no-verify*),Bash(git commit -n*),Bash(git commit * -n*),Bash(git merge --no-verify:*),Bash(git merge * --no-verify*)"
           prompt: |
             このリポジトリの PR #${{ matrix.pr.number }} で `${{ matrix.pr.base }}` ブランチとの
             merge conflict が発生しています。以下の手順で conflict を解決してください。

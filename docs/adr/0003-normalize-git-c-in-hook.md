@@ -4,21 +4,38 @@ Date: 2026-10-04
 
 ## Status
 
-Accepted (Claude Code では適用を停止中)
+Deprecated (hook を削除した)
 
-2026-12-27 追記: Claude Code への hook の登録を一旦外し、`git -C` を含む Bash コマンドの判定を `settings.json` の `permissions` と auto mode の classifier に任せる。
+2026-12-27 追記: この ADR が対象にした PreToolUse hook を、Claude Code と Codex の両方から削除した。以下の Context から後は、削除前の記録として残す。Claude Code では、`git -C` を含む Bash コマンドの判定を `settings.json` の `permissions` と auto mode の classifier に任せる。
 
-- hook だけが止めていた `git clean -fdx` などは、hook が無いと `Bash(git clean *)` などの allow に当たり、classifier を通らない。これを避けるため `autoMode.classifyAllShell` を有効にする。
+- `.claude/settings.json` の allow と ask は全て消し、deny は頼まれても実行させない操作 (認証情報の読み取りと表示、push の強制と削除、PR のマージ、パッケージの公開、`terraform apply`、`sudo` など) だけにする。`rm`・`git reset`・`curl` などと、Slack や Notion へ書き込む MCP のツールは classifier が判定する。
+- `permissions.deny` は名指しした呼び出しだけを止める。`bash -c`・`find -exec`・`/proc/*/environ` のような別の経路は列挙せず、classifier に任せる。
+- `Bash(gh auth token *)` のように、ワイルドカードが末尾の `*` だけで、その前に空白がある規則は、引数なしの `gh auth token` にも一致する (<https://code.claude.com/docs/en/permissions>、v2.1.358 で確認)。引数なしの形は別に書かない。
+- `Read` の deny は同じパスへの Edit と Write も、新しいファイルの作成を含めて止める (v2.1.358 で確認) ので、`.env` や `*.tfvars` の `Edit` の deny は重ねて書かない。`ssh-keygen` は鍵の生成にも使うので classifier に任せる。
+- `skipAutoPermissionPrompt` は v2.1.353 以降では何もしないので消す。
+- `mcpServers` は消す。ドキュメントが示す MCP サーバーの登録先は `~/.claude.json` と `.mcp.json` で、`settings.json` に書いたサーバーは実際のセッションでも読み込まれていなかった。
+- `--no-verify` は classifier の既定のルールに無いので、`autoMode.soft_deny` に足す。
+- `git add -A`・`git rebase`・`gh pr close`・`gh config` などは、deny を消すと名指しで止める既定のルールが無い。やり直せる操作なので受け入れる。
+- CI の conflict 解決ジョブでは classifier が動く保証が無いので、必要な deny を workflow の `--disallowedTools` に書く。誤操作を防ぐためのもので、許可している `node` や `bun`、`gh api` を経由すれば回避できる。
+- `permissions.deny` と `--disallowedTools` は文字列で照合するので、`--del` のような長いオプションの短縮形と、`-anm` のように途中に `n` を含むフラグは止まらない。綴りを列挙しきれないので受け入れる。
+- `autoMode.classifyAllShell` は、後から足された allow も classifier に通すために残す。
 - `autoMode` は本体がプロジェクト設定から読まないので、`install.sh` で `~/.claude/settings.json` に配って初めて効く。
 - `git -C <dir> reset` や `git -C <dir> credential` のような `-C` 版は、一律の拒否ではなく classifier の判定になる。
-- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。これらのモードでは、hook が止めていた次のようなコマンドが確認無しで実行されうる。deny に列挙して塞ぐと hook と同じことの繰り返しになるので、残る影響として受け入れる。
+- `classifyAllShell` は `default`、`acceptEdits`、`dontAsk`、`bypassPermissions` では効かない。allow を消したので、`default` と `acceptEdits` では次のようなコマンドに確認が出て、`dontAsk` では拒否される。`bypassPermissions` では確認無しで実行されうる。また `acceptEdits` は、作業ディレクトリ内の `rm`・`mv`・`cp`・`sed` などを確認無しで実行する。どちらも残る影響として受け入れる。
   - `+refspec` や `:refspec` での push（`--force`・`-f`・`--delete`・`-d` は、後ろに付く形も `permissions.deny` で止める）
   - `-fu` のように短いフラグをまとめた push、`--mirror` や `--prune` の push
   - `git clean -fdx`、`git branch -D`、`git restore .`、`git switch -f`、`git commit -m x --no-verify`
   - `--upload-pack` や `ext::` リモートで任意のコマンドを起動する `git fetch`
 - 機密ファイルの読み取りは `permissions.deny` の `Read(...)` で止める。この deny は、`head` や `grep` のように本体が認識する Bash のコマンドにも効く。`Read(*/.aws/credentials*)` のような相対の書式は作業ディレクトリの外に効かず、auto mode でも素通りしたので、`Read(//**/...)` に書き換えた。
 - hook だけが止めていた `.npmrc` や `~/.config/gh/hosts.yml` などのトークンのファイルも、`permissions.deny` に足した。
-- Codex には classifier が無いので hook の登録を残す。以下の記述のうち Claude Code の hook allow に関する部分は、登録を戻したときにだけ当てはまる。
+- Codex は `.codex/rules/default.rules` と sandbox、`approvals_reviewer` で判定する。hook が止めていた操作の多くは `default.rules` が禁止している。次は止まらなくなるが、受け入れる。
+  - `head` や `grep` のように allow したコマンドでの、`~/.aws/credentials` や `.env` などの読み取り
+  - リダイレクトや変数代入を含むため `prefix_rule` が中身を分解しないコマンド
+  - `command rm` や `exec rm` のような前置、`git --no-pager reset` や `git -c <設定> commit` のようなグローバルオプションで、先頭の語が `forbidden` の規則からずれるコマンド。規則に一致しないので、sandbox と承認の設定に従う
+- hook が常に拒否していた `git restore .`・`git add .`・`git switch -f` などは、`prompt` の規則に一致して承認の審査に回る。拒否ではなくなるが、受け入れる。
+- `sort -o` や `git diff --output` のように、allow したコマンドのオプションでファイルに書き込む操作は、hook があったときから止めていない。
+- hook は `command rm` の `command` を剥がして判定していた。`default.rules` が `command` を無条件で allow したままだと `command rm` も allow になるので、`command -v` だけに絞る。
+- `git branch`・`git tag`・`git remote`・`git ls-remote`・`git clone`・`git submodule`・`git archive`・`gpg` は `prompt` にする。`-D` での強制削除、`--upload-pack` と `ext::` での任意のコマンドの起動、秘密鍵の書き出しを、`prefix_rule` では位置に関係なく禁止できないためである。
 
 ## Context
 

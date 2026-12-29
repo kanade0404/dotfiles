@@ -383,11 +383,7 @@ fi
 # Replace an old symlink so Orca/agent runtime writes stay in ~/.codex only.
 # Re-running install.sh resets local hook registrations (Orca re-injects on next pane).
 install_managed_file 644 "$DOTFILES/.codex/hooks.json" "$HOME/.codex/hooks.json" backup
-# herdr の Codex 連携スクリプト。hooks.json が $HOME/.codex/ 直下を指しており、
-# かつ .claude/hooks/* は ~/.codex/hooks/ にも配布される (同名だと Claude 版に
-# 上書きされる) ため、hooks/ ではなく .codex/ 直下へ個別に symlink する。
-# なお ~/.codex/hooks/ には Claude 用スクリプト (herdr-agent-state.sh の Claude 版や
-# otel-headers.sh 等) がそのまま残るが、Codex はそれらを参照しないので無害。
+# herdr の Codex 連携スクリプト。hooks.json が $HOME/.codex/ 直下を指している。
 ln -sf "$DOTFILES/.codex/herdr-agent-state.sh" "$HOME/.codex/herdr-agent-state.sh"
 # rules: Codex execpolicy command permissions
 if [ -d "$DOTFILES/.codex/rules" ] && [ "$(ls -A "$DOTFILES/.codex/rules" 2>/dev/null)" ]; then
@@ -396,16 +392,6 @@ if [ -d "$DOTFILES/.codex/rules" ] && [ "$(ls -A "$DOTFILES/.codex/rules" 2>/dev
     [ -f "$f" ] && ln -sf "$f" "$HOME/.codex/rules/$(basename "$f")"
   done
 fi
-# hooks: directory symlink だと Codex 自身の状態を隠すため、ファイル単位で symlink
-mkdir -p "$HOME/.codex/hooks"
-for f in "$DOTFILES/.codex/hooks/"*; do
-  [ -f "$f" ] && ln -sf "$f" "$HOME/.codex/hooks/$(basename "$f")"
-done
-# hooks/lib: TypeScript modules を symlink
-mkdir -p "$HOME/.codex/hooks/lib"
-for f in "$DOTFILES/.codex/hooks/lib/"*; do
-  [ -f "$f" ] && ln -sf "$f" "$HOME/.codex/hooks/lib/$(basename "$f")"
-done
 # commands: 内容がある場合のみ symlink
 if [ -d "$DOTFILES/.codex/commands" ] && [ "$(ls -A "$DOTFILES/.codex/commands" 2>/dev/null)" ]; then
   mkdir -p "$HOME/.codex/commands"
@@ -420,17 +406,10 @@ mkdir -p "$HOME/.claude"
 # (same rationale as the ~/.codex/hooks.json replacement above).
 install_managed_file 644 "$DOTFILES/.claude/settings.json" "$HOME/.claude/settings.json" backup
 ln -sf "$DOTFILES/.claude/statusline.py" "$HOME/.claude/statusline.py"
-# hooks: symlink each file to both ~/.claude/hooks/ and ~/.codex/hooks/
-# (directory symlink would hide each tool's own hooks; .claude/hooks/ is the
-#  single source of truth used by both Claude Code and Codex)
-for target in "$HOME/.claude/hooks" "$HOME/.codex/hooks"; do
-  mkdir -p "$target" "$target/lib"
-  for f in "$DOTFILES/.claude/hooks/"*; do
-    [ -f "$f" ] && ln -sf "$f" "$target/$(basename "$f")"
-  done
-  for f in "$DOTFILES/.claude/hooks/lib/"*; do
-    [ -f "$f" ] && ln -sf "$f" "$target/lib/$(basename "$f")"
-  done
+# hooks: symlink each file (a directory symlink would hide the tool's own hooks)
+mkdir -p "$HOME/.claude/hooks"
+for f in "$DOTFILES/.claude/hooks/"*; do
+  [ -f "$f" ] && ln -sf "$f" "$HOME/.claude/hooks/$(basename "$f")"
 done
 # commands: symlink directory if it has content
 if [ -d "$DOTFILES/.claude/commands" ] && [ "$(ls -A "$DOTFILES/.claude/commands" 2>/dev/null)" ]; then
@@ -440,16 +419,16 @@ if [ -d "$DOTFILES/.claude/commands" ] && [ "$(ls -A "$DOTFILES/.claude/commands
   done
 fi
 
-echo "==> Pruning retired skill/command symlinks"
+echo "==> Pruning retired skill/command/hook symlinks"
 # skills: グローバル配布 (`~/.claude/skills` / `~/.agents/skills` /
 # `~/.config/opencode/skills`、および `.agents/skills` へ移行する前の
 # `~/.codex/skills`) は全て廃止した。repo 側の生成ディレクトリも削除済みで
 # 旧リンクは全て陳腐化するため mode=retired (リンク先の存在を問わず削除)。
 #
-# ⚠️ sunset 条件: mode=retired が正しいのは「repo 側に `$DOTFILES/<subdir>/` が
-# 存在しない」という前提の上でだけ。`prune_dotfiles_symlinks` はこの前提を
-# **検証していない** (見るのは `readlink` の値だけ) ので、将来どれかの skills
-# ディレクトリを再 vendor して配布を再開するなら、**生成ブロックを足すのと同時に
+# ⚠️ sunset 条件: mode=retired が正しいのは「その配布先への配布をやめている」
+# という前提の上でだけ。`prune_dotfiles_symlinks` はこの前提を
+# **検証していない** (見るのは `readlink` の値だけ) ので、将来どれかの
+# 配布を再開するなら、**生成ブロックを足すのと同時に
 # その行を retired から外すこと**。外し忘れると、貼った直後の生きたリンクを
 # 同じ実行内で無言で消す。判断の記録は ADR 0003 の Negative consequences を参照。
 #
@@ -467,6 +446,12 @@ prune_dotfiles_symlinks "$HOME/.config/opencode/skills" ".opencode/skills" retir
 # 無条件削除ではなく mode=dangling (リンク先が無いものだけ削除) にする。
 prune_dotfiles_symlinks "$HOME/.claude/commands" ".claude/commands" dangling
 prune_dotfiles_symlinks "$HOME/.codex/commands" ".codex/commands" dangling
+prune_dotfiles_symlinks "$HOME/.codex/hooks/lib" ".codex/hooks/lib" retired
+prune_dotfiles_symlinks "$HOME/.codex/hooks" ".codex/hooks" retired
+prune_dotfiles_symlinks "$HOME/.codex/hooks/lib" ".claude/hooks/lib" retired
+prune_dotfiles_symlinks "$HOME/.codex/hooks" ".claude/hooks" retired
+prune_dotfiles_symlinks "$HOME/.claude/hooks/lib" ".claude/hooks/lib" retired
+prune_dotfiles_symlinks "$HOME/.claude/hooks" ".claude/hooks" dangling
 
 echo "==> Installing git hooks (lefthook)"
 if command -v lefthook >/dev/null 2>&1 && [ -d "$DOTFILES/.git" ]; then
