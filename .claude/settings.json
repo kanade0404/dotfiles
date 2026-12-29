@@ -55,6 +55,7 @@
       "Bash(gh auth status --show-token*)",
       "Bash(gh auth status -t *)",
       "Bash(gh auth status * --show-token*)",
+      "Bash(gh auth status * -t)",
       "Bash(gh auth status * -t *)",
       "Bash(gh config get *)",
       "Bash(gh ssh-key *)",
