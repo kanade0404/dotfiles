@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "bun test && bun test --config=bunfig.scripts.toml",
+    "test": "bun test",
     "lint:md": "markdownlint-cli2 \"**/*.md\""
   },
   "devDependencies": {

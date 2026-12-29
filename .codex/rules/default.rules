@@ -1,8 +1,6 @@
 # Codex execpolicy rules.
 #
-# PreToolUse hook が読む `.codex/settings.json` の Bash permissions と同じ意図を
-# Codex の prefix_rule へ写したもの。Codex では allow/ask/deny ではなく
-# allow/prompt/forbidden を使う。
+# Codex では allow/ask/deny ではなく allow/prompt/forbidden を使う。
 
 prefix_rule(pattern = ["pwd"], decision = "allow", justification = "Print current directory.")
 prefix_rule(pattern = ["true"], decision = "allow", justification = "No-op success command.")
@@ -21,22 +19,22 @@ prefix_rule(pattern = ["cut"], decision = "allow", justification = "Select inspe
 prefix_rule(pattern = ["uniq"], decision = "allow", justification = "Collapse repeated inspected lines.")
 prefix_rule(pattern = ["diff"], decision = "allow", justification = "Compare files.")
 prefix_rule(pattern = ["od"], decision = "allow", justification = "Inspect binary data.")
-prefix_rule(pattern = ["command"], decision = "allow", justification = "Inspect command availability.")
+prefix_rule(pattern = ["command", "-v"], decision = "allow", justification = "Inspect command availability.")
 prefix_rule(pattern = ["grep"], decision = "allow", justification = "Inspect text when rg is not suitable.")
 prefix_rule(pattern = ["mkdir"], decision = "allow", justification = "Create directories.")
 
 prefix_rule(pattern = ["git", "status"], decision = "allow", justification = "Inspect repository state.")
 prefix_rule(pattern = ["git", "diff"], decision = "allow", justification = "Inspect repository changes.")
 prefix_rule(pattern = ["git", "log"], decision = "allow", justification = "Inspect commit history.")
-prefix_rule(pattern = ["git", "branch"], decision = "allow", justification = "Inspect branches.")
+prefix_rule(pattern = ["git", "branch"], decision = "prompt", justification = "Branch flags such as -D cannot be denied position-independently with prefix rules.")
 prefix_rule(pattern = ["git", "show"], decision = "allow", justification = "Inspect git objects.")
 prefix_rule(pattern = ["git", "stash", "list"], decision = "allow", justification = "Inspect stash entries.")
 prefix_rule(pattern = ["git", "rev-parse"], decision = "allow", justification = "Resolve git refs.")
 prefix_rule(pattern = ["git", "diff-tree"], decision = "allow", justification = "Inspect commit file changes.")
-prefix_rule(pattern = ["git", "remote"], decision = "allow", justification = "Inspect git remotes.")
-prefix_rule(pattern = ["git", "tag"], decision = "allow", justification = "Inspect tags.")
+prefix_rule(pattern = ["git", "remote"], decision = "prompt", justification = "Remote subcommands can fetch, rewrite config, or run ext:: helpers.")
+prefix_rule(pattern = ["git", "tag"], decision = "prompt", justification = "Tag flags such as -d and -f cannot be denied position-independently with prefix rules.")
 prefix_rule(pattern = ["git", "ls-files"], decision = "allow", justification = "Inspect tracked files.")
-prefix_rule(pattern = ["git", "ls-remote"], decision = "allow", justification = "Inspect remote refs.")
+prefix_rule(pattern = ["git", "ls-remote"], decision = "prompt", justification = "--upload-pack runs arbitrary commands and cannot be denied position-independently with prefix rules.")
 
 prefix_rule(pattern = ["git", "add", "-A"], decision = "forbidden", justification = "Broad staging should be done explicitly by the user.")
 prefix_rule(pattern = ["git", "add", "--all"], decision = "forbidden", justification = "Broad staging should be done explicitly by the user.")
@@ -49,6 +47,7 @@ prefix_rule(pattern = ["git", "stash"], decision = "prompt", justification = "Ch
 prefix_rule(pattern = ["git", "switch"], decision = "prompt", justification = "Changing branches should stay explicit.")
 prefix_rule(pattern = ["git", "fetch"], decision = "prompt", justification = "Network git operations should stay explicit.")
 prefix_rule(pattern = ["git", "pull"], decision = "prompt", justification = "Merging remote changes should stay explicit.")
+prefix_rule(pattern = ["git", ["clone", "submodule", "archive"]], decision = "prompt", justification = "Transport flags such as --upload-pack and --exec can run arbitrary commands.")
 prefix_rule(pattern = ["git", "merge"], decision = "forbidden", justification = "Merge flags such as --no-verify cannot be denied position-independently with prefix rules.")
 prefix_rule(pattern = ["git", "worktree"], decision = "prompt", justification = "Creating or changing worktrees should stay explicit.")
 prefix_rule(pattern = ["git", "cherry-pick"], decision = "prompt", justification = "History-changing operations should stay explicit.")
@@ -84,7 +83,7 @@ prefix_rule(pattern = ["gh", "secret"], decision = "forbidden", justification = 
 prefix_rule(pattern = ["gh", "variable"], decision = "forbidden", justification = "Repository variable changes should be done by the user.")
 prefix_rule(pattern = ["gh", "config"], decision = "forbidden", justification = "GitHub CLI configuration should be done by the user.")
 prefix_rule(pattern = ["gh", "repo", "delete"], decision = "forbidden", justification = "Repository deletion is destructive.")
-prefix_rule(pattern = ["gh", "repo", "create"], decision = "forbidden", justification = "Repository creation should be explicitly requested.")
+prefix_rule(pattern = ["gh", "repo", ["create", "new"]], decision = "forbidden", justification = "Repository creation should be explicitly requested.")
 prefix_rule(pattern = ["gh", "run", "cancel"], decision = "forbidden", justification = "CI cancellation should be explicitly requested.")
 prefix_rule(pattern = ["gh", "run", "delete"], decision = "forbidden", justification = "CI run deletion is destructive.")
 prefix_rule(pattern = ["gh", "run", "rerun"], decision = "forbidden", justification = "CI reruns should be explicitly requested.")
@@ -194,7 +193,8 @@ prefix_rule(pattern = ["export", "-p"], decision = "forbidden", justification = 
 prefix_rule(pattern = ["set"], decision = "forbidden", justification = "Shell state dumps may expose secrets.")
 prefix_rule(pattern = ["compgen"], decision = "forbidden", justification = "Shell completion dumps may expose local environment details.")
 prefix_rule(pattern = ["security"], decision = "forbidden", justification = "macOS keychain access is not allowed.")
-prefix_rule(pattern = ["gpg", "--export-secret"], decision = "forbidden", justification = "Secret key export is not allowed.")
+prefix_rule(pattern = [["gpg", "gpg2"], ["--export-secret-keys", "--export-secret-subkeys"]], decision = "forbidden", justification = "Secret key export is not allowed.")
+prefix_rule(pattern = [["gpg", "gpg2"]], decision = "prompt", justification = "Secret key export flags cannot be denied position-independently with prefix rules.")
 prefix_rule(pattern = ["npm", "publish"], decision = "forbidden", justification = "Publishing packages should be done by the user.")
 prefix_rule(pattern = ["pnpm", "publish"], decision = "forbidden", justification = "Publishing packages should be done by the user.")
 prefix_rule(pattern = ["pnpm", "install"], decision = "prompt", justification = "Dependency installs should stay explicit.")

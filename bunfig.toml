@@ -1,2 +1,2 @@
 [test]
-root = ".claude/hooks/lib"
+root = "scripts"

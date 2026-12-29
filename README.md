@@ -137,19 +137,10 @@ skills は配布をやめたので生きたリンクごと消す (`mode=retired`
 
 `PostToolUse` の command history logging は、通常の shell history と重複し、コマンド引数に含まれる機微情報を永続化しやすいため設定しない。
 
-- Claude Code は auto mode の classifier で判定する。`.claude/settings.json` の `permissions.deny` には、頼まれても実行させない操作だけを書く。PreToolUse hook は登録しない
-- Codex は `.codex/rules/default.rules` の `prefix_rule()` で sandbox 外実行の `allow/prompt/forbidden` を判定し、加えて TypeScript 製の PreToolUse hook (`.claude/hooks/pre-tool-use-bash-analyzer.ts`) を使う
-  - シェルコマンドを構文解析し（パイプ、`&&`、コマンド置換、ヒアドキュメント等）、`.codex/settings.json` と `.claude/settings.json` の `permissions` のルールと照合する
-  - `--no-verify` や `--force` などの危険な git フラグを、位置に関係なく deny する
-  - `git -C <dir> <subcommand>` を `git <subcommand>` に正規化して判定する
-  - deny するときに代替ツールを案内する
+- Claude Code は auto mode の classifier で判定する。`.claude/settings.json` の `permissions.deny` には、頼まれても実行させない操作だけを書く
+- Codex は `.codex/rules/default.rules` の `prefix_rule()` で `allow/prompt/forbidden` を判定する
 
 経緯は [ADR 0003](docs/adr/0003-normalize-git-c-in-hook.md) を参照。
-
-```bash
-# テスト実行
-bun test
-```
 
 ## GitHub Actions: PR レビュー / PR conflict 自動解決
 

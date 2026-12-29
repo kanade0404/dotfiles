@@ -7,7 +7,7 @@ approvals_reviewer = "guardian_subagent"
 sandbox_mode = "workspace-write"
 
 # Command permissions are managed by Codex execpolicy rules.
-# See .codex/rules/default.rules, and .codex/settings.json for the PreToolUse hook.
+# See .codex/rules/default.rules.
 
 [marketplaces.claude-plugins-official]
 last_revision = "c40770ae5a1d6855fce096c5b747e709ec946b2b"
