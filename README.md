@@ -101,6 +101,7 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
 OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` にあり、`install.sh` で
 配布するので、すべてのリポジトリに効く。
+すべてのロールが `ollama/` のモデルを使うので、Ollama を起動し、モデルを pull しておかないと動かない。
 
 ## 管理方針
 
@@ -118,12 +119,14 @@ OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` に�
 agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・コミットせず、
 ローカルへの配布もしない。生成パイプライン (rulesync) ごと廃止した経緯と再考トリガは
 [ADR 0003](docs/adr/0003-retire-skill-distribution-pipeline.md) を参照。
-唯一の例外は `claude-code-review.yml` が **CI 実行時だけ** upstream から
+このリポジトリが skill を取得する唯一の例外は `claude-code-review.yml` が **CI 実行時だけ** upstream から
 `code-review` skill を pin SHA で取得する経路 (下記 Actions の表を参照)。
 これとは別に、Claude Code のプラグインは `.claude/settings.json` の `enabledPlugins` で
 有効にする。そのうち `pstack` は `kanade0404/skills` の marketplace から入る。marketplace は
 `cursor/plugins` の pstack を SHA で固定して参照する。marketplace 自体の SHA は固定していないので、
 `kanade0404/skills` で参照先を変えると、このリポジトリを変えなくても pstack が変わる。
+OpenCode は、Claude Code が取得した同じ marketplace のディレクトリからスキルを読み込む (`opencode.jsonc` の `skills`)。
+Claude Code で marketplace を取得していないマシンでは読み込まれず、`skills` に書いたディレクトリの中の更新はそのまま反映される。
 
 なお `install.sh` の再実行は、過去に配布した `~/.claude/skills` /
 `~/.agents/skills` / `~/.config/opencode/skills` / `~/.codex/skills` の symlink と、
@@ -152,7 +155,7 @@ skills は配布をやめたので生きたリンクごと消す (`mode=retired`
 
 | ファイル | 役割 |
 |---------|-----|
-| `.github/workflows/claude-code-review.yml` | PR の open / synchronize 等で起動し、`kanade0404/skills` の `code-review` skill を **pin SHA で checkout して `.claude/skills/code-review` にその場で生成** し、Critical / Important / Minor の三分類でレビューを投稿。サマリは 1 コメントに upsert (`.github/scripts/upsert-pr-comment.sh`)。プラグイン (`enabledPlugins`) を除けば、このリポジトリに残る唯一の live な upstream skill 依存 |
+| `.github/workflows/claude-code-review.yml` | PR の open / synchronize 等で起動し、`kanade0404/skills` の `code-review` skill を **pin SHA で checkout して `.claude/skills/code-review` にその場で生成** し、Critical / Important / Minor の三分類でレビューを投稿。サマリは 1 コメントに upsert (`.github/scripts/upsert-pr-comment.sh`)。プラグイン (`enabledPlugins`) と OpenCode の `skills` を除けば、このリポジトリに残る唯一の live な upstream skill 依存 |
 | `.github/workflows/scan-pr-conflicts.yml` | 毎日深夜 (JST 00:00 / UTC 15:00) に open PR を走査。`mergeable: CONFLICTING` の PR ごとに matrix job (= 1 session) を割り当て、その job 内で [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action) を直接実行して conflict を解決 |
 
 conflict 解決の安全手順 (merge → 解決 → lock 再生成 → marker 検査 → 検証 → push → 報告、

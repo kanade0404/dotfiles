@@ -11,6 +11,9 @@ Amends [2. CLAUDE.md を廃止し、root instructions を持たない](0002-reti
 追記 (2026-12-26): Decision の「唯一の live な upstream skill 依存」は、プラグインを含まない。
 `.claude/settings.json` の `enabledPlugins` で入る pstack も `kanade0404/skills` に依存する (PR #344)。
 
+追記 (2026-12-30): 同じ「唯一の live な upstream skill 依存」は、OpenCode の `skills` も含まない。
+OpenCode は、Claude Code が取得した `kanade0404/skills` の marketplace からスキルを読み込む (PR #354)。
+
 ## Drivers
 
 保守性 > エージェント能力の広さ。「二度と更新されないスナップショットを再生成し続ける

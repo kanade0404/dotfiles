@@ -6,26 +6,38 @@
       "options": {
         "budget": "large",
         "roles": {
-          "feature, refactoring": "opencode/deepseek-v4.1-flash-free#high",
-          "bug-fix": "opencode/deepseek-v4.1-flash-free#high",
-          "perf-issue": "opencode/deepseek-v4.1-flash-free#high",
-          "hillclimb": "opencode/deepseek-v4.1-flash-free#high",
-          "judgment and prose": "opencode/muse-ember-1.1-free#xhigh",
-          "hardest tasks": "opencode/muse-ember-1.1-free#xhigh",
-          "how explorer": "opencode/deepseek-v4.1-flash-free#high",
-          "how explainer": "opencode/muse-ember-1.1-free#xhigh",
-          "why investigators": "opencode/deepseek-v4.1-flash-free#high",
-          "why synthesizer": "opencode/muse-ember-1.1-free#xhigh",
-          "reflect tooling": "opencode/deepseek-v4.1-flash-free#high",
-          "reflect judgment, divergent, synthesizer": "opencode/muse-ember-1.1-free#xhigh",
-          "arena runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "arena cross-judge pool": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "swarm workers": "opencode/deepseek-v4.1-flash-free#high",
-          "architect runners": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"],
-          "interrogate reviewers": ["opencode/muse-ember-1.1-free#xhigh", "opencode/deepseek-v4.1-flash-free#high"]
+          // 手を動かす役
+          "feature, refactoring": "ollama/qwen4:35b-a3b",
+          "bug-fix": "ollama/qwen4:35b-a3b",
+          "perf-issue": "ollama/qwen4:35b-a3b",
+          "hillclimb": "ollama/qwen4:35b-a3b",
+          "how explorer": "ollama/qwen4:35b-a3b",
+          "why investigators": "ollama/qwen4:35b-a3b",
+          "reflect tooling": "ollama/qwen4:35b-a3b",
+
+          // 判断する役
+          "judgment and prose": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "hardest tasks": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "how explainer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "why synthesizer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+          "reflect judgment, divergent, synthesizer": "ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M",
+
+          // 並列で動く役と複数で比べる役
+          "swarm workers": "ollama/qwen4:35b-a3b",
+          "arena runners": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "ollama/qwen4:35b-a3b"],
+          "arena cross-judge pool": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "ollama/qwen4:35b-a3b"],
+          "architect runners": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "ollama/qwen4:35b-a3b"],
+          "interrogate reviewers": ["ollama/hf.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF:Q4_K_M", "ollama/qwen4:35b-a3b"]
         }
       }
     }
+  ],
+  "skills": [
+    "~/.claude/plugins/marketplaces/kanade0404-skills/plugins/ja-writing/skills",
+    "~/.claude/plugins/marketplaces/kanade0404-skills/plugins/productivity/skills"
+  ],
+  "permissions": [
+    { "action": "skill", "resource": "verify-compact-handoff", "effect": "deny" }
   ],
   "providers": {
     "ds4": {
@@ -51,7 +63,7 @@
     }
   },
   "experimental": {
-    "subagent_depth": 3,
+    "subagent_depth": 1,
     "todo": true
   }
 }
