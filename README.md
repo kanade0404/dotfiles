@@ -101,7 +101,7 @@ project instructions (`CLAUDE.md` / `AGENTS.md`) は意図的に持たない (`A
 pstack 自体は他のリポジトリでも有効で、そこではスキルの既定のモデルを使う。
 OpenCode の pstack のモデル設定は `.config/opencode/opencode.jsonc` にあり、`install.sh` で
 配布するので、すべてのリポジトリに効く。
-`ollama/` のモデルを使うロールは、Ollama を起動し、モデルを pull しておかないと動かない。
+すべてのロールが `ollama/` のモデルを使うので、Ollama を起動し、モデルを pull しておかないと動かない。
 
 ## 管理方針
 
@@ -126,7 +126,7 @@ agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・�
 `cursor/plugins` の pstack を SHA で固定して参照する。marketplace 自体の SHA は固定していないので、
 `kanade0404/skills` で参照先を変えると、このリポジトリを変えなくても pstack が変わる。
 OpenCode は、Claude Code が取得した同じ marketplace のディレクトリからスキルを読み込む (`opencode.jsonc` の `skills`)。
-Claude Code で marketplace を取得していないマシンでは読み込まれず、marketplace の更新はそのまま反映される。
+Claude Code で marketplace を取得していないマシンでは読み込まれず、`skills` に書いたディレクトリの中の更新はそのまま反映される。
 
 なお `install.sh` の再実行は、過去に配布した `~/.claude/skills` /
 `~/.agents/skills` / `~/.config/opencode/skills` / `~/.codex/skills` の symlink と、
