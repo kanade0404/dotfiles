@@ -125,6 +125,8 @@ agent skill (Claude / Codex / OpenCode) はこのリポジトリでは管理・�
 有効にする。そのうち `pstack` は `kanade0404/skills` の marketplace から入る。marketplace は
 `cursor/plugins` の pstack を SHA で固定して参照する。marketplace 自体の SHA は固定していないので、
 `kanade0404/skills` で参照先を変えると、このリポジトリを変えなくても pstack が変わる。
+OpenCode は、Claude Code が取得した同じ marketplace のディレクトリからスキルを読み込む (`opencode.jsonc` の `skills`)。
+Claude Code で marketplace を取得していないマシンでは読み込まれず、marketplace の更新はそのまま反映される。
 
 なお `install.sh` の再実行は、過去に配布した `~/.claude/skills` /
 `~/.agents/skills` / `~/.config/opencode/skills` / `~/.codex/skills` の symlink と、
