@@ -91,6 +91,7 @@
     bun
     codex
     opencode
+    pi-coding-agent # `pi` CLI
     nodejs # Codex MCP servers (context7, playwright) の npx 用
 
     # Other tools
