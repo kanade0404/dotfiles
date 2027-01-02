@@ -147,6 +147,14 @@ enabled = true
 [plugins."notion@openai-curated"]
 enabled = true
 
+[mcp_servers.blender]
+command = "uvx"
+args = ["--from", "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp", "blender-mcp"]
+startup_timeout_sec = 60
+
+[mcp_servers.blender.env]
+BLENDER_PATH = "/Applications/Blender.app/Contents/MacOS/Blender"
+
 [tui]
 status_line = ["model-with-reasoning", "current-dir", "model", "git-branch", "context-used", "five-hour-limit", "weekly-limit", "fast-mode"]
 
