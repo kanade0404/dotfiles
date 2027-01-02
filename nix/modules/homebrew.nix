@@ -42,6 +42,7 @@
     # All GUI applications (casks)
     casks = [
       "1password"
+      "blender"
       "discord"
       "dropbox"
       "firefox"
