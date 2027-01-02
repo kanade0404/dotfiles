@@ -39,6 +39,15 @@
   "permissions": [
     { "action": "skill", "resource": "verify-compact-handoff", "effect": "deny" }
   ],
+  "mcp": {
+    "servers": {
+      "blender": {
+        "type": "local",
+        "command": ["uvx", "--from", "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp", "blender-mcp"],
+        "environment": { "BLENDER_PATH": "/Applications/Blender.app/Contents/MacOS/Blender" }
+      }
+    }
+  },
   "providers": {
     "ds4": {
       "name": "DwarfStar Local",
