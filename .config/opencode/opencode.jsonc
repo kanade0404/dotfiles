@@ -43,7 +43,7 @@
     "servers": {
       "blender": {
         "type": "local",
-        "command": ["uvx", "--from", "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp", "blender-mcp"],
+        "command": ["uvx", "--from", "git+https://projects.blender.org/lab/blender_mcp.git@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp", "blender-mcp"],
         "environment": { "BLENDER_PATH": "/Applications/Blender.app/Contents/MacOS/Blender" }
       }
     }
